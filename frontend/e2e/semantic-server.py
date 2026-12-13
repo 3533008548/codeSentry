@@ -61,6 +61,8 @@ class SyntheticTransport:
                                    "start_line": target["line"], "end_line": target["end_line"]}}
                     else:
                         content["citations"] = [{"source_id": steps[1]["matches"][0]["source_id"]}]
+                elif not sources and not payload.get("tool_results"):
+                    content = {"tool": "search_code", "arguments": {"query": "create_task TaskService api/routes.py task_service.py"}}
                 envelope = {"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": json.dumps(content, ensure_ascii=False)}}],
                             "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}}
                 live_guard()

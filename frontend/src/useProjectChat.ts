@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ApiError, type Api, type ChatSettings, type Conversation, type ConversationSummary, type InsightDraft, type PolicyIdentity, type Workspace } from "./api";
+import { ApiError, type Api, type ChatMode, type ChatSettings, type Conversation, type ConversationSummary, type InsightDraft, type PolicyIdentity, type Workspace } from "./api";
 import { accessKey, ensureAccess } from "./access";
 
 interface ChatState { key: string; settings?: ChatSettings; topics: ConversationSummary[]; current?: Conversation; loading: boolean; error: string | null }
@@ -116,10 +116,10 @@ export function useProjectChat(client: Api, workspace: Workspace | undefined, on
       if (alive(requestKey)) setState(value => ({ ...value, current, topics: value.topics.map(topic => topic.id === cid ? { ...topic, title: current.title } : topic) }));
     });
   }
-  function send(question: string, selectedPath?: string) {
+  function send(question: string, selectedPath?: string, mode: ChatMode = "autonomous") {
     const settings = visible.settings;
     if (!settings?.consent || running || !question.trim()) return Promise.resolve(false);
-    return submitTurn("send", (ws, cid) => client.sendQuestion!(ws.id, cid, question, settings.revision, selectedPath));
+    return submitTurn("send", (ws, cid) => client.sendQuestion!(ws.id, cid, question, settings.revision, selectedPath, mode));
   }
   async function save(consent: boolean) {
     const settings = visible.settings;

@@ -153,6 +153,30 @@ def test_regular_conditional_import_cannot_become_a_certain_call_binding():
     assert resolver.import_records[0]["kind"] == "conditional"
 
 
+@pytest.mark.parametrize("header", ["if ready:", "for row in rows:", "with stream:"])
+def test_branch_local_import_only_proves_later_calls_in_the_same_suite(header):
+    _, calls, metadata = analyse({
+        "main.py": f"def run():\n {header}\n  from helper import work as task\n  task()\n task()",
+        "helper.py": "def work(): pass",
+    })
+    assert calls[0].target == "helper.py::work" and calls[0].is_certain
+    assert not calls[1].is_certain
+    assert metadata["main.py"].import_kinds["helper"] == "conditional"
+
+
+@pytest.mark.parametrize("body", [
+    " if flag:\n  from helper import work\n else:\n  work()",
+    " if flag:\n  from helper import work\n  work = other\n  work()",
+    " if flag:\n  from helper import work\n  def later(): work()",
+    " if flag:\n  if TYPE_CHECKING:\n   from helper import work\n   work()",
+    " try:\n  from helper import work\n except ImportError:\n  work()",
+])
+def test_conditional_import_must_not_leak_to_other_contexts(body):
+    _, calls, _ = analyse({"main.py": "from typing import TYPE_CHECKING\ndef run():\n" + body,
+                           "helper.py": "def work(): pass"})
+    assert len(calls) == 1 and not calls[0].is_certain
+
+
 def test_decorated_or_conditional_definitions_do_not_prove_original_callable():
     _, calls, _ = analyse({"main.py": "def wrap(fn): return other\n@wrap\ndef work(): pass\nif feature:\n def start(): pass\ndef run():\n work()\n start()"})
     assert all(not call.is_certain for call in calls)

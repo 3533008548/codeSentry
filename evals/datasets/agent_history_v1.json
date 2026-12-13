@@ -1,0 +1,55 @@
+{
+  "id": "research-agent-history-dev-v1",
+  "repository": "https://github.com/3533008548/research-agent",
+  "format": "以给出的旧版本为准，核对调用链。最终 JSON 的 answer 字段只写两行。第一行仅写定位候选（最可能的在前，最多三个，空格分隔）。格式为 相对路径.py:函数名，方法写 类名.方法名，嵌套函数写 外层函数名.内层函数名。第二行按题目顺序给四个值，用 | 分隔。不要加引号、说明、编号或 Markdown。缺证据的值写 UNKNOWN。用 citations 引用各步关键源码。",
+  "cases": [
+    {
+      "id": "empty-tool-policy",
+      "before": "1b41866d66134a2040f54114ab14987b91fe2591",
+      "after": "f2121456b9baf4aa29c890763a7a1d0ffc27047f",
+      "paths": ["graph_builder.py", "tool_schemas.py", "runtime_paths.py", "cancellation.py", "llm_client.py"],
+      "direct": [["graph_builder.py",105,140], ["graph_builder.py",176,215], ["tool_schemas.py",1,18]],
+      "question": "模型服务报工具参数错误。建图时传 allowed_tool_names=set()，不传 stream_callback，正常进入首次模型请求。定位实际组装请求 payload 的内层函数。依次写筛选后工具数、payload 是否含 tools 键（yes/no）、tool_choice 值（没有写 absent）、stream 值（小写布尔）。"
+    },
+    {
+      "id": "daily-resume",
+      "before": "89a4e60661dde20a833048fe7e42125273d920e7",
+      "after": "42cba6de6fd495e5548db2b1e9073f35fc8f6f9b",
+      "paths": ["api/routes.py", "api/schemas.py", "api/redis_runs.py", "api/run_manager.py", "scheduler.py", "daily_orchestrator.py"],
+      "direct": [["api/routes.py",210,241], ["api/schemas.py",53,63], ["api/redis_runs.py",684,714]],
+      "question": "用户要恢复上次每日检索。定位 Redis 每日任务管理器中校验任务类型的方法。依次写 RunCreateRequest 对 kind=daily、daily_kind=resume 是否接受（yes/no）、直接调用该管理器的 start('resume') 抛出的异常类型（无则写 none）、这次直接调用的入队次数、已通过校验但省略 daily_kind 的 daily 请求在 create_run 中传给管理器的第一个参数。假定管理器在线。"
+    },
+    {
+      "id": "worker-round",
+      "before": "00d84129b6a6580a9dccebb8ccedf6323e2c76e7",
+      "after": "45481ff1f84b2a06acc5ee0ff769eb09921ad561",
+      "paths": ["graph_builder.py", "tools/__init__.py", "tool_schemas.py", "cancellation.py", "runtime_paths.py"],
+      "direct": [["graph_builder.py",105,139], ["graph_builder.py",440,477], ["graph_builder.py",486,505], ["graph_builder.py",795,817]],
+      "question": "研究任务已拿到资料却又发起模型请求。定位为 tools 节点注册后继边的最外层函数。enable_verify=False，首次 assistant 消息含两个已获准的 tool_calls，均正常执行且未取消。依次写路由选中的节点名、本轮工具节点返回的消息数、工具节点之后的下一节点名、假如下一条模型消息没有工具请求，路由会去哪里（终点写 END）。"
+    },
+    {
+      "id": "list-tokenizer",
+      "before": "a5b3c4b47027e8800ce7dfb04421820aa1d21bcb",
+      "after": "ad36172c57a93ee122700d945060ae7a37315aea",
+      "paths": ["embeddings.py", "paper_store.py", "paper_quality.py", "paper_artifacts.py", "paper_relations.py", "pdf_reader.py"],
+      "direct": [["embeddings.py",205,231], ["embeddings.py",283,298], ["paper_store.py",115,154], ["paper_store.py",529,538]],
+      "question": "Qwen3 入库时超长块没有切开。底层 tokenizer.encode 总返回普通 Python 列表 [7,8,9]。定位直接读取这个返回值的嵌入后端方法。给 PaperStore._fit_chunks 传一个非空文本块，embedding_max_length=2。依次写后端分词方法返回的 Python 值、可用性探测判定分词器不可用与否（yes/no）、split_oversized_text 调用次数、最终块数。"
+    },
+    {
+      "id": "lazy-store",
+      "before": "a6dc4a12850d4186582ececfcc59c384c7a476f1",
+      "after": "301258d364dc0b75286865a99a1892482bff76d2",
+      "paths": ["mcp_server.py", "paper_store.py", "paper_relations.py", "papers/hybrid.py", "papers/lexical.py", "papers/rerank.py", "embeddings.py"],
+      "direct": [["mcp_server.py",68,117], ["mcp_server.py",170,188], ["mcp_server.py",293,342], ["mcp_server.py",372,415]],
+      "question": "MCP 握手成功后首次本地检索卡住。定位服务中负责懒加载 PaperStore 的属性方法。main 走保留标准输出的 stdio 分支，使用默认服务，rag_enabled 为真。启动后连续两次用非空字符串调用 query_papers，假定首次构造 PaperStore 抛出普通异常，其他依赖正常。依次写进入 anyio.run 前该服务构造 PaperStore 的次数、两次查询合计尝试构造次数、第二次查询抛出的项目异常类型、仅凭源码能否证明线上发生死锁（yes/no）。"
+    },
+    {
+      "id": "page-ocr",
+      "before": "905aa9f1b39095c3d85a1536088a328610babece",
+      "after": "33190b16ffe181c71bc6eff7930270e96acae481",
+      "paths": ["pdf_reader.py", "pdf_ocr.py", "paper_quality.py", "paper_artifacts.py", "tools/read_pdf.py", "papers/chunking.py"],
+      "direct": [["pdf_reader.py",115,135], ["pdf_ocr.py",17,31], ["pdf_ocr.py",58,68], ["pdf_ocr.py",113,128]],
+      "question": "PDF 解析器处理一页无算法标题、文本共 39 个字符且有图片的页面。定位把整页 OCR 异常转换为诊断记录的函数。未设置 PDF_OCR_LANGUAGE 和 TESSDATA_PREFIX，假定渲染成功但 pdfocr_tobytes 抛出 RuntimeError('missing data')。依次写传入的 language、本次整页诊断的 code、status、detail 原值。"
+    }
+  ]
+}

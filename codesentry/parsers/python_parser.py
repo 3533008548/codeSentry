@@ -106,6 +106,16 @@ class PythonParser:
         import_kinds: dict[str, str] = {}
         node_kinds: dict[ast.AST, str] = {}
         star_scopes: set[ast.AST] = set()
+        # A conditional import can prove a binding inside the same suite,
+        # after the import succeeds. It says nothing about another branch.
+        suite_end = {}
+        for parent in ast.walk(tree):
+            for _, body in ast.iter_fields(parent):
+                if isinstance(body, list) and body and isinstance(body[-1], ast.stmt):
+                    for statement in body:
+                        if isinstance(statement, (ast.ImportFrom, ast.Import)):
+                            suite_end[statement] = body[-1].end_lineno
+        conditional_until = {}
 
         def direct_nodes(scope: ast.AST):
             def walk(node: ast.AST):
@@ -250,7 +260,7 @@ class PythonParser:
                     return
                 if isinstance(node, ast.If):
                     contexts(node.test, kind)
-                    branch = "type" if kind == "runtime" and typing_guard(node.test) else (
+                    branch = "type" if typing_guard(node.test) else (
                         "type" if kind == "type" else "conditional")
                     for child in node.body:
                         contexts(child, branch)
@@ -279,7 +289,11 @@ class PythonParser:
                     if kind != "runtime":
                         for alias in node.names:
                             name = alias.asname or (alias.name.split(".")[0] if isinstance(node, ast.Import) else alias.name)
-                            bind(name, "shadowed")
+                            if (kind == "conditional" and node in suite_end
+                                    and isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef))):
+                                conditional_until[scope, name] = suite_end[node]
+                            else:
+                                bind(name, "shadowed")
                 if isinstance(node, definitions) and (
                     kind != "runtime" or node.decorator_list
                     or (isinstance(node, ast.ClassDef) and any(k.arg == "metaclass" for k in node.keywords))
@@ -329,6 +343,9 @@ class PythonParser:
                     # scope. Lambda scopes are created later and have no such
                     # declarations, so their lookup intentionally stays empty.
                     if check_order and declaration_lines.get(current, {}).get(root, -1) >= line:
+                        return "shadowed", "", "", None
+                    end = conditional_until.get((current, root))
+                    if end is not None and (scope is not current or line > end):
                         return "shadowed", "", "", None
                     kinds = {candidate[0] for candidate in candidates}
                     if kinds == {"local"}:

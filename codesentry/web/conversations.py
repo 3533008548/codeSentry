@@ -33,6 +33,7 @@ class CrapTarget(BaseModel):
 class Message(BaseModel):
     model_config = ConfigDict(extra="forbid")
     question: str = Field(min_length=1, max_length=4000)
+    mode: Literal["autonomous", "assisted"] = "autonomous"
     selected_path: str | None = Field(default=None, min_length=1, max_length=4096)
     crap_target: CrapTarget | None = None
     expected_settings_revision: int = Field(ge=0, strict=True)
@@ -116,7 +117,7 @@ def install_conversation_routes(app):
         manager = request.app.state.manager
         with manager.authorized(workspace_id) as (workspace, _access):
             return manager.conversations.submit(workspace, conversation_id, body.question, body.selected_path,
-                                                body.expected_settings_revision,
+                                                body.expected_settings_revision, mode=body.mode,
                                                 crap_target=body.crap_target.model_dump() if body.crap_target else None) | identity(workspace)
 
     @app.post("/api/workspaces/{workspace_id}/conversations/{conversation_id}/cancel")

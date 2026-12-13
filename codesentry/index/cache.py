@@ -51,7 +51,7 @@ from codesentry.core.symbol import CallSite, FileMeta, Symbol
 from codesentry.access.policy import AccessPolicy, AccessDenied, is_link
 
 # 缓存格式版本 —— 解析逻辑变化时必须 bump，否则旧缓存会被误用
-CACHE_VERSION = 5
+CACHE_VERSION = 6
 
 DEFAULT_CACHE_DIR = ".codesentry"
 

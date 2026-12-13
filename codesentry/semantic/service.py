@@ -24,7 +24,7 @@ import uuid
 from codesentry.access import AccessDenied, AccessPolicy
 from codesentry.access.model import SECRET
 from codesentry.access.policy import is_link
-from codesentry.semantic.output import InvalidOutput, parse_completion, provider_usage, strict_json
+from codesentry.semantic.output import InvalidChatJSON, InvalidOutput, parse_completion, provider_usage, strict_json
 from codesentry.semantic.transport import DeepSeekTransport, SemanticTransportError
 
 
@@ -58,6 +58,32 @@ class SemanticBudgetExceeded(ValueError):
 
 def _json(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def check_message_body(body, check_text):
+    """Inspect the actual strings, so JSON newline escapes don't extend a short identifier."""
+    def check_value(value):
+        if isinstance(value, str):
+            check_text(value)
+        elif isinstance(value, dict):
+            for key, child in value.items():
+                check_text(key)
+                if isinstance(child, (str, int, float)) and re.fullmatch(
+                        r"api[_-]?key|secret|access[_-]?token|password", key, re.I):
+                    check_text(f"{key}={child}")
+                check_value(child)
+        elif isinstance(value, list):
+            for child in value:
+                check_value(child)
+
+    for message in body["messages"]:
+        content = message["content"]
+        try:
+            payload = strict_json(content)
+        except InvalidOutput:
+            check_text(content)
+        else:
+            check_value(payload)
 
 
 def _hash(raw):
@@ -393,7 +419,8 @@ class SemanticService:
                                       (workspace_id, digest, expected_revision)).fetchone() is None:
                     raise ValueError("报告缺少本机有效凭据，请使用新版 review-run 重新生成")
 
-    def complete_chat(self, workspace_id, messages, *, expected_revision, cancel_event, live_guard):
+    def complete_chat(self, workspace_id, messages, *, expected_revision, cancel_event, live_guard,
+                      reasoning=False):
         """Trusted conversation caller supplies context and a revocable guard.
 
         No tools, retries, arbitrary endpoints, or credentials leave this method.
@@ -401,7 +428,7 @@ class SemanticService:
         """
         return self._complete_messages(workspace_id, messages, expected_revision=expected_revision,
             cancel_event=cancel_event, live_guard=live_guard, budgets=self._chat_budgets,
-            max_requests=60, reservation_limit=1048576)
+            max_requests=60, reservation_limit=1048576, reasoning=reasoning)
 
     def complete_review_batch(self, workspace_id, messages, *, expected_revision, cancel_event, live_guard):
         """Use a separate allowance for the explicit review-plan caller."""
@@ -410,7 +437,7 @@ class SemanticService:
             max_requests=MAX_REVIEW_BATCHES, reservation_limit=REVIEW_BATCH_RESERVATION_LIMIT)
 
     def _complete_messages(self, workspace_id, messages, *, expected_revision, cancel_event, live_guard,
-                           budgets, max_requests, reservation_limit):
+                           budgets, max_requests, reservation_limit, reasoning=False):
         workspace_id = _workspace(workspace_id)
         if (not isinstance(cancel_event, threading.Event) or not callable(live_guard)
                 or type(messages) is not list or not 2 <= len(messages) <= 14
@@ -423,13 +450,25 @@ class SemanticService:
             self._ready(workspace_id, profile)
             if profile["revision"] != expected_revision:
                 raise SemanticConflict("对话模型设置已变化，请重新确认")
-            body = _json({"model": profile["model"], "stream": False, "thinking": {"type": "disabled"},
-                          "response_format": {"type": "json_object"}, "max_tokens": 2048,
-                          "messages": messages}).encode("utf-8")
+            # Reasoning and visible JSON share the provider's output allowance.
+            # Only the JSON content is parsed into an action or a published answer.
+            output_limit = 4096 if reasoning else 2048
+            request = {"model": profile["model"], "stream": False,
+                       "thinking": {"type": "enabled" if reasoning else "disabled"},
+                       "response_format": {"type": "json_object"}, "max_tokens": output_limit,
+                       "messages": messages}
+            if reasoning:
+                request["reasoning_effort"] = "high"
+            body = _json(request).encode("utf-8")
             if len(body) > 60000:
                 raise ValueError("对话上下文过长，请开始新话题或缩短问题")
-            self.check_chat_text(workspace_id, body.decode("utf-8"))
-            reserved = len(body) + 2048 + 2048
+            wire = body.decode("utf-8")
+            # Keep the exact configured credential check on the whole request,
+            # including inactive keys and any occurrence outside the messages.
+            if any(key in wire for key in self._known_keys(workspace_id)):
+                raise AccessDenied("内容包含疑似密钥，请移除后重试")
+            check_message_body(strict_json(wire), lambda text: self.check_chat_text(workspace_id, text))
+            reserved = len(body) + output_limit + 2048
             budget = budgets.setdefault(workspace_id, {"requests": 0, "tokens": 0})
             if budget["requests"] >= max_requests or budget["tokens"] + reserved > reservation_limit:
                 raise SemanticBudgetExceeded("本次服务已达到用量上限")
@@ -479,13 +518,15 @@ class SemanticService:
             raise InvalidOutput("invalid_provider_response")
         if message.get("tool_calls") or message.get("function_call") is not None:
             raise InvalidOutput("unsupported_model_action")
-        if type(message.get("content")) is not str or not message["content"].strip():
+        if type(message.get("content")) is not str:
             raise InvalidOutput("empty_model_response")
+        if not message["content"].strip():
+            raise InvalidChatJSON("empty_model_response", provider_usage(response.body))
         self.check_chat_text(workspace_id, message["content"])
         try:
             result = strict_json(message["content"])
         except InvalidOutput:
-            raise InvalidOutput("invalid_chat_json") from None
+            raise InvalidChatJSON("invalid_chat_json", provider_usage(response.body)) from None
         guard()
         return result, provider_usage(response.body)
 

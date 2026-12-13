@@ -1,0 +1,405 @@
+{
+  "dataset": "research-agent-history-dev-v1",
+  "model": "deepseek-flash",
+  "policy": "autonomous",
+  "formal_acceptance": false,
+  "summary": {
+    "published": {
+      "hits": 6,
+      "total": 6,
+      "rate": 1.0
+    },
+    "recall_at_1": {
+      "hits": 5,
+      "total": 6,
+      "rate": 0.8333333333333334
+    },
+    "recall_at_3": {
+      "hits": 5,
+      "total": 6,
+      "rate": 0.8333333333333334
+    },
+    "values_correct": {
+      "hits": 1,
+      "total": 6,
+      "rate": 0.16666666666666666
+    },
+    "task_completion": {
+      "hits": 1,
+      "total": 6,
+      "rate": 0.16666666666666666
+    },
+    "initial_coverage": {
+      "hits": 0,
+      "total": 46,
+      "rate": 0.0
+    },
+    "final_coverage": {
+      "hits": 41,
+      "total": 46,
+      "rate": 0.8913043478260869
+    },
+    "citation_precision": {
+      "hits": 14,
+      "total": 16,
+      "rate": 0.875
+    },
+    "anchor_coverage": {
+      "hits": 39,
+      "total": 46,
+      "rate": 0.8478260869565217
+    },
+    "tasks_with_citations": 6,
+    "effective_tools": {
+      "hits": 11,
+      "total": 14,
+      "rate": 0.7857142857142857
+    },
+    "requests": 20,
+    "metered_requests": 20,
+    "tokens": {
+      "prompt_tokens": 80356,
+      "completion_tokens": 815,
+      "total_tokens": 81171
+    },
+    "tasks_using_tools": 6,
+    "multi_step_tasks": 4,
+    "tool_counts": {
+      "search_code": 12,
+      "read_source": 2
+    }
+  },
+  "turns": [
+    {
+      "id": "empty-tool-policy",
+      "mode": "agent",
+      "published": true,
+      "rank": 1,
+      "values_correct": false,
+      "completed": false,
+      "initial_coverage": {
+        "hits": 0,
+        "total": 6,
+        "rate": 0.0
+      },
+      "final_coverage": {
+        "hits": 6,
+        "total": 6,
+        "rate": 1.0
+      },
+      "citation_precision": {
+        "hits": 2,
+        "total": 3,
+        "rate": 0.6666666666666666
+      },
+      "anchor_coverage": {
+        "hits": 6,
+        "total": 6,
+        "rate": 1.0
+      },
+      "tools": [
+        {
+          "tool": "search_code",
+          "status": "completed",
+          "new_anchors": [
+            "graph_builder.py:113",
+            "graph_builder.py:135",
+            "graph_builder.py:138"
+          ],
+          "new_call_sites": [],
+          "effective": true
+        },
+        {
+          "tool": "search_code",
+          "status": "completed",
+          "new_anchors": [
+            "graph_builder.py:212",
+            "graph_builder.py:213",
+            "graph_builder.py:214"
+          ],
+          "new_call_sites": [],
+          "effective": true
+        }
+      ]
+    },
+    {
+      "id": "daily-resume",
+      "mode": "agent",
+      "published": true,
+      "rank": null,
+      "values_correct": false,
+      "completed": false,
+      "initial_coverage": {
+        "hits": 0,
+        "total": 5,
+        "rate": 0.0
+      },
+      "final_coverage": {
+        "hits": 4,
+        "total": 5,
+        "rate": 0.8
+      },
+      "citation_precision": {
+        "hits": 2,
+        "total": 2,
+        "rate": 1.0
+      },
+      "anchor_coverage": {
+        "hits": 4,
+        "total": 5,
+        "rate": 0.8
+      },
+      "tools": [
+        {
+          "tool": "search_code",
+          "status": "completed",
+          "new_anchors": [
+            "api/schemas.py:61"
+          ],
+          "new_call_sites": [],
+          "effective": true
+        },
+        {
+          "tool": "read_source",
+          "status": "completed",
+          "new_anchors": [],
+          "new_call_sites": [],
+          "effective": false
+        },
+        {
+          "tool": "search_code",
+          "status": "completed",
+          "new_anchors": [
+            "api/redis_runs.py:692",
+            "api/redis_runs.py:693",
+            "api/redis_runs.py:704"
+          ],
+          "new_call_sites": [],
+          "effective": true
+        },
+        {
+          "tool": "read_source",
+          "status": "completed",
+          "new_anchors": [],
+          "new_call_sites": [],
+          "effective": false
+        }
+      ]
+    },
+    {
+      "id": "worker-round",
+      "mode": "agent",
+      "published": true,
+      "rank": 1,
+      "values_correct": false,
+      "completed": false,
+      "initial_coverage": {
+        "hits": 0,
+        "total": 8,
+        "rate": 0.0
+      },
+      "final_coverage": {
+        "hits": 8,
+        "total": 8,
+        "rate": 1.0
+      },
+      "citation_precision": {
+        "hits": 3,
+        "total": 3,
+        "rate": 1.0
+      },
+      "anchor_coverage": {
+        "hits": 8,
+        "total": 8,
+        "rate": 1.0
+      },
+      "tools": [
+        {
+          "tool": "search_code",
+          "status": "completed",
+          "new_anchors": [
+            "graph_builder.py:446",
+            "graph_builder.py:448",
+            "graph_builder.py:457",
+            "graph_builder.py:474",
+            "graph_builder.py:504",
+            "graph_builder.py:505",
+            "graph_builder.py:811",
+            "graph_builder.py:813"
+          ],
+          "new_call_sites": [],
+          "effective": true
+        }
+      ]
+    },
+    {
+      "id": "list-tokenizer",
+      "mode": "agent",
+      "published": true,
+      "rank": 1,
+      "values_correct": false,
+      "completed": false,
+      "initial_coverage": {
+        "hits": 0,
+        "total": 9,
+        "rate": 0.0
+      },
+      "final_coverage": {
+        "hits": 9,
+        "total": 9,
+        "rate": 1.0
+      },
+      "citation_precision": {
+        "hits": 2,
+        "total": 3,
+        "rate": 0.6666666666666666
+      },
+      "anchor_coverage": {
+        "hits": 7,
+        "total": 9,
+        "rate": 0.7777777777777778
+      },
+      "tools": [
+        {
+          "tool": "search_code",
+          "status": "completed",
+          "new_anchors": [
+            "paper_store.py:123",
+            "paper_store.py:142",
+            "paper_store.py:143",
+            "paper_store.py:149"
+          ],
+          "new_call_sites": [],
+          "effective": true
+        },
+        {
+          "tool": "search_code",
+          "status": "completed",
+          "new_anchors": [
+            "paper_store.py:535",
+            "paper_store.py:538"
+          ],
+          "new_call_sites": [],
+          "effective": true
+        },
+        {
+          "tool": "search_code",
+          "status": "completed",
+          "new_anchors": [
+            "embeddings.py:295",
+            "embeddings.py:296",
+            "embeddings.py:297"
+          ],
+          "new_call_sites": [],
+          "effective": true
+        }
+      ]
+    },
+    {
+      "id": "lazy-store",
+      "mode": "agent",
+      "published": true,
+      "rank": 1,
+      "values_correct": false,
+      "completed": false,
+      "initial_coverage": {
+        "hits": 0,
+        "total": 11,
+        "rate": 0.0
+      },
+      "final_coverage": {
+        "hits": 8,
+        "total": 11,
+        "rate": 0.7272727272727273
+      },
+      "citation_precision": {
+        "hits": 3,
+        "total": 3,
+        "rate": 1.0
+      },
+      "anchor_coverage": {
+        "hits": 8,
+        "total": 11,
+        "rate": 0.7272727272727273
+      },
+      "tools": [
+        {
+          "tool": "search_code",
+          "status": "completed",
+          "new_anchors": [],
+          "new_call_sites": [],
+          "effective": false
+        },
+        {
+          "tool": "search_code",
+          "status": "completed",
+          "new_anchors": [
+            "mcp_server.py:183",
+            "mcp_server.py:185",
+            "mcp_server.py:297",
+            "mcp_server.py:322"
+          ],
+          "new_call_sites": [],
+          "effective": true
+        },
+        {
+          "tool": "search_code",
+          "status": "completed",
+          "new_anchors": [
+            "mcp_server.py:115",
+            "mcp_server.py:81",
+            "mcp_server.py:89",
+            "mcp_server.py:98"
+          ],
+          "new_call_sites": [],
+          "effective": true
+        }
+      ]
+    },
+    {
+      "id": "page-ocr",
+      "mode": "agent",
+      "published": true,
+      "rank": 1,
+      "values_correct": true,
+      "completed": true,
+      "initial_coverage": {
+        "hits": 0,
+        "total": 7,
+        "rate": 0.0
+      },
+      "final_coverage": {
+        "hits": 6,
+        "total": 7,
+        "rate": 0.8571428571428571
+      },
+      "citation_precision": {
+        "hits": 2,
+        "total": 2,
+        "rate": 1.0
+      },
+      "anchor_coverage": {
+        "hits": 6,
+        "total": 7,
+        "rate": 0.8571428571428571
+      },
+      "tools": [
+        {
+          "tool": "search_code",
+          "status": "completed",
+          "new_anchors": [
+            "pdf_ocr.py:114",
+            "pdf_ocr.py:115",
+            "pdf_ocr.py:118",
+            "pdf_ocr.py:126",
+            "pdf_ocr.py:127",
+            "pdf_ocr.py:24"
+          ],
+          "new_call_sites": [],
+          "effective": true
+        }
+      ]
+    }
+  ],
+  "live_sha256": "981cf3cac8132e2c9a206f3bc045f75bd256887e9a437d1c1c85e037e8891e09"
+}

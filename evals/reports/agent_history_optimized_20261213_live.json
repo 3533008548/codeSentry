@@ -1,0 +1,1725 @@
+{
+  "plan": {
+    "dataset": "research-agent-history-dev-v1",
+    "model": "deepseek-flash",
+    "max_requests": 48,
+    "dataset_sha256": "ca9e48a1f20482a5ad8e186de20bd71c46db9ab26e5a533b4f09c3fc7ef8bf7e",
+    "gold_sha256": "fa4cf0f13b5bf0c20e55868f858f81b42eb0c7e0b189831cd02c7ffd3756e3d4",
+    "runner_sha256": "93f84f43945861ad34386631eeae504acffb81ed6bdd6a59f5eaaa5e8b9e83c6",
+    "scoring_sha256": "f7c7e9e3713a926d2d23771a17160ed946af05dbd64e29fac7cfa04d28372660",
+    "implementation": "web-analysis-v1:142a7456a032046865a9b37996f40f72bcca3097bb7613784145c52422f4e751",
+    "cases": {
+      "empty-tool-policy": {
+        "before": "1b41866d66134a2040f54114ab14987b91fe2591",
+        "after": "f2121456b9baf4aa29c890763a7a1d0ffc27047f",
+        "sha256": {
+          "cancellation.py": "e93661c2dbfa5b0a9c747c58f02309eb1fddd83564bef4464adc9ffe508fb82b",
+          "graph_builder.py": "8d10503ba138a83a591d2ccee57d310e3d551799e80b385ae65b04a8d185ea3c",
+          "llm_client.py": "8fe2c6d8ff4ff5793acc14d85e113733018c235c3383a638e425cd1164fbd3e1",
+          "runtime_paths.py": "dd34675afaee8a4f12965b96ff811b9492b4cb41618ef902f9d94ac0c33d3d7f",
+          "tool_schemas.py": "1aa6717a12790809a648cbb8746725f308de81a6412037ad4077ddf2bbf66ec0"
+        },
+        "order": [
+          "direct",
+          "retrieval",
+          "agent"
+        ],
+        "initial_sources": {
+          "direct": [
+            [
+              "graph_builder.py",
+              105,
+              140
+            ],
+            [
+              "graph_builder.py",
+              176,
+              215
+            ],
+            [
+              "tool_schemas.py",
+              1,
+              18
+            ]
+          ],
+          "retrieval": [
+            [
+              "graph_builder.py",
+              202,
+              249
+            ],
+            [
+              "graph_builder.py",
+              105,
+              152
+            ],
+            [
+              "graph_builder.py",
+              447,
+              500
+            ],
+            [
+              "graph_builder.py",
+              790,
+              812
+            ]
+          ],
+          "agent": [
+            [
+              "graph_builder.py",
+              202,
+              249
+            ],
+            [
+              "graph_builder.py",
+              105,
+              152
+            ],
+            [
+              "graph_builder.py",
+              447,
+              500
+            ],
+            [
+              "graph_builder.py",
+              790,
+              812
+            ]
+          ]
+        },
+        "edges": [
+          [
+            "graph_builder.py:133",
+            "runtime_paths.py:166"
+          ],
+          [
+            "graph_builder.py:134",
+            "tool_schemas.py:6"
+          ],
+          [
+            "graph_builder.py:177",
+            "graph_builder.py:150"
+          ],
+          [
+            "graph_builder.py:178",
+            "graph_builder.py:50"
+          ]
+        ]
+      },
+      "daily-resume": {
+        "before": "89a4e60661dde20a833048fe7e42125273d920e7",
+        "after": "42cba6de6fd495e5548db2b1e9073f35fc8f6f9b",
+        "sha256": {
+          "api/redis_runs.py": "d935b668d0d8bdbbf51ef08d44be0b0b9e9d3df366a4bc67bd0454d2ddc72cc9",
+          "api/routes.py": "8e289d73ff49aa82858e0b362c117800c2bd5723738efc2cf9b32ee03b1c7f9b",
+          "api/run_manager.py": "4af5fb21c66e67dfa348dd2f517cd9fba077e23a10af6533118250f783eeca7b",
+          "api/schemas.py": "b8cd1fc3c6fa9638337506c361c1cbfb41982f7900f777401bc62efb70e53b2e",
+          "daily_orchestrator.py": "ccad31e0fa9c3e81a76af084c6cb08f40fc118f4025801ae378769ba9ae8cf40",
+          "scheduler.py": "089d5b8f53500c449bc302aba1c1a243df50e3691a5baa820a2cfe78b61cdcd4"
+        },
+        "order": [
+          "retrieval",
+          "agent",
+          "direct"
+        ],
+        "initial_sources": {
+          "direct": [
+            [
+              "api/routes.py",
+              210,
+              241
+            ],
+            [
+              "api/schemas.py",
+              53,
+              63
+            ],
+            [
+              "api/redis_runs.py",
+              684,
+              714
+            ]
+          ],
+          "retrieval": [
+            [
+              "api/routes.py",
+              210,
+              241
+            ],
+            [
+              "api/redis_runs.py",
+              691,
+              709
+            ],
+            [
+              "api/schemas.py",
+              53,
+              62
+            ],
+            [
+              "api/redis_runs.py",
+              761,
+              794
+            ]
+          ],
+          "agent": [
+            [
+              "api/routes.py",
+              210,
+              241
+            ],
+            [
+              "api/redis_runs.py",
+              691,
+              709
+            ],
+            [
+              "api/schemas.py",
+              53,
+              62
+            ],
+            [
+              "api/redis_runs.py",
+              761,
+              794
+            ]
+          ]
+        },
+        "edges": [
+          [
+            "api/routes.py:216",
+            "api/routes.py:93"
+          ]
+        ]
+      },
+      "worker-round": {
+        "before": "00d84129b6a6580a9dccebb8ccedf6323e2c76e7",
+        "after": "45481ff1f84b2a06acc5ee0ff769eb09921ad561",
+        "sha256": {
+          "cancellation.py": "e93661c2dbfa5b0a9c747c58f02309eb1fddd83564bef4464adc9ffe508fb82b",
+          "graph_builder.py": "7590919d3ea65dfd7e870d8f49de8e8423d977e380a683e0645d86987a2b4696",
+          "runtime_paths.py": "dd34675afaee8a4f12965b96ff811b9492b4cb41618ef902f9d94ac0c33d3d7f",
+          "tool_schemas.py": "1aa6717a12790809a648cbb8746725f308de81a6412037ad4077ddf2bbf66ec0",
+          "tools/__init__.py": "34ea9aae58a5ea5bda1b0618a5bdf8ae5cf4c1fc4fddbaa4a7259ecb68192bf6"
+        },
+        "order": [
+          "agent",
+          "direct",
+          "retrieval"
+        ],
+        "initial_sources": {
+          "direct": [
+            [
+              "graph_builder.py",
+              105,
+              139
+            ],
+            [
+              "graph_builder.py",
+              440,
+              477
+            ],
+            [
+              "graph_builder.py",
+              486,
+              505
+            ],
+            [
+              "graph_builder.py",
+              795,
+              817
+            ]
+          ],
+          "retrieval": [
+            [
+              "graph_builder.py",
+              440,
+              448
+            ],
+            [
+              "graph_builder.py",
+              176,
+              223
+            ],
+            [
+              "graph_builder.py",
+              799,
+              817
+            ],
+            [
+              "graph_builder.py",
+              452,
+              505
+            ]
+          ],
+          "agent": [
+            [
+              "graph_builder.py",
+              440,
+              448
+            ],
+            [
+              "graph_builder.py",
+              176,
+              223
+            ],
+            [
+              "graph_builder.py",
+              799,
+              817
+            ],
+            [
+              "graph_builder.py",
+              452,
+              505
+            ]
+          ]
+        },
+        "edges": [
+          [
+            "graph_builder.py:441",
+            "graph_builder.py:150"
+          ],
+          [
+            "graph_builder.py:453",
+            "graph_builder.py:150"
+          ],
+          [
+            "graph_builder.py:474",
+            "tools/__init__.py:12"
+          ]
+        ]
+      },
+      "list-tokenizer": {
+        "before": "a5b3c4b47027e8800ce7dfb04421820aa1d21bcb",
+        "after": "ad36172c57a93ee122700d945060ae7a37315aea",
+        "sha256": {
+          "embeddings.py": "f1990d328dbff2b8f1af4f34819ba4f8dd31c8417d313e4860f992b95440778e",
+          "paper_artifacts.py": "f2a3c72f88dfed0ddf9cb4044349ad82aa16bccaa6ce01cf6599b15800329603",
+          "paper_quality.py": "3aa8f9c202b8b1e1ce517ea419ce6605dc289b1fa82b1cfb2dc6c27a055aca9b",
+          "paper_relations.py": "a7b3c9801053c2a395f63344b0c0a6b87ee120bdcbd337d411ede810a6ff26a9",
+          "paper_store.py": "61eeef999a31d6a0a27d83ab62a45c85ff2dc8b3dc3c43dadefbad2b4e0eb2c1",
+          "pdf_reader.py": "2ec75355d046130a84bf2ad834d48c173dfcb7596473c3b18a4f821f0abb7cf8"
+        },
+        "order": [
+          "direct",
+          "retrieval",
+          "agent"
+        ],
+        "initial_sources": {
+          "direct": [
+            [
+              "embeddings.py",
+              205,
+              231
+            ],
+            [
+              "embeddings.py",
+              283,
+              298
+            ],
+            [
+              "paper_store.py",
+              115,
+              154
+            ],
+            [
+              "paper_store.py",
+              529,
+              538
+            ]
+          ],
+          "retrieval": [
+            [
+              "paper_store.py",
+              529,
+              538
+            ],
+            [
+              "paper_store.py",
+              115,
+              163
+            ],
+            [
+              "embeddings.py",
+              293,
+              297
+            ],
+            [
+              "paper_store.py",
+              495,
+              512
+            ]
+          ],
+          "agent": [
+            [
+              "paper_store.py",
+              529,
+              538
+            ],
+            [
+              "paper_store.py",
+              115,
+              163
+            ],
+            [
+              "embeddings.py",
+              293,
+              297
+            ],
+            [
+              "paper_store.py",
+              495,
+              512
+            ]
+          ]
+        },
+        "edges": [
+          [
+            "paper_store.py:142",
+            "paper_store.py:115"
+          ],
+          [
+            "paper_store.py:149",
+            "paper_store.py:89"
+          ],
+          [
+            "paper_store.py:538",
+            "paper_store.py:128"
+          ]
+        ]
+      },
+      "lazy-store": {
+        "before": "a6dc4a12850d4186582ececfcc59c384c7a476f1",
+        "after": "301258d364dc0b75286865a99a1892482bff76d2",
+        "sha256": {
+          "embeddings.py": "976a304ec542ae42ad0035a9e1cc110c0b2ab9444c531a5ff55ec1c1569814bf",
+          "mcp_server.py": "0eee143ce31f65e5ea15d827647dcf6c569db1bbce7c8fbc9dcd6473f949cddb",
+          "paper_relations.py": "a7b3c9801053c2a395f63344b0c0a6b87ee120bdcbd337d411ede810a6ff26a9",
+          "paper_store.py": "520b1ddefc175128e117ecc3c3e84009fe341e970c9f4c6f6561bc6566f94878",
+          "papers/hybrid.py": "13183ce5ff9dc02bd0d4ee8d02405431895a6b865188ccd9ead45eef8c13f872",
+          "papers/lexical.py": "91aa01838c1e5f93577d383b5c108e60a02e45144e0e373015e693ae5e855e26",
+          "papers/rerank.py": "379b07e5f693c504a918fa68c5d7261a226cd1c2979b29efbd59ae3bc05ab822"
+        },
+        "order": [
+          "retrieval",
+          "agent",
+          "direct"
+        ],
+        "initial_sources": {
+          "direct": [
+            [
+              "mcp_server.py",
+              68,
+              117
+            ],
+            [
+              "mcp_server.py",
+              170,
+              188
+            ],
+            [
+              "mcp_server.py",
+              293,
+              342
+            ],
+            [
+              "mcp_server.py",
+              372,
+              415
+            ]
+          ],
+          "retrieval": [
+            [
+              "mcp_server.py",
+              372,
+              394
+            ],
+            [
+              "mcp_server.py",
+              397,
+              415
+            ],
+            [
+              "mcp_server.py",
+              87,
+              117
+            ],
+            [
+              "mcp_server.py",
+              170,
+              233
+            ]
+          ],
+          "agent": [
+            [
+              "mcp_server.py",
+              372,
+              394
+            ],
+            [
+              "mcp_server.py",
+              397,
+              415
+            ],
+            [
+              "mcp_server.py",
+              87,
+              117
+            ],
+            [
+              "mcp_server.py",
+              170,
+              233
+            ]
+          ]
+        },
+        "edges": [
+          [
+            "mcp_server.py:399",
+            "mcp_server.py:344"
+          ],
+          [
+            "mcp_server.py:402",
+            "mcp_server.py:293"
+          ],
+          [
+            "mcp_server.py:409",
+            "mcp_server.py:372"
+          ]
+        ]
+      },
+      "page-ocr": {
+        "before": "905aa9f1b39095c3d85a1536088a328610babece",
+        "after": "33190b16ffe181c71bc6eff7930270e96acae481",
+        "sha256": {
+          "paper_artifacts.py": "788395a4453d68d996c56d983bc89a2e82bea0a9a009f222ca2450771f53e294",
+          "paper_quality.py": "d446709ff45f597af41684236cb8e25be449e4fb06c4c70e62f3bc9072b361ea",
+          "papers/chunking.py": "335cb7f0fc2df470a520ad366bfdded92daee26e4e09fbe7ad75d10bc5fbf554",
+          "pdf_ocr.py": "d9a0385b204b0a4e04ac0c7ae390f794265f015faa37e9a781312bb93100ab9a",
+          "pdf_reader.py": "06b423bb4f97672fb4b076e63f42f1e14b637b3efbbaf52767aaaf6a4c05eb06",
+          "tools/read_pdf.py": "135b15620191cdd18e0b48ab7888b631d40175fd5fd68a3830228f6944f0cebe"
+        },
+        "order": [
+          "agent",
+          "direct",
+          "retrieval"
+        ],
+        "initial_sources": {
+          "direct": [
+            [
+              "pdf_reader.py",
+              115,
+              135
+            ],
+            [
+              "pdf_ocr.py",
+              17,
+              31
+            ],
+            [
+              "pdf_ocr.py",
+              58,
+              68
+            ],
+            [
+              "pdf_ocr.py",
+              113,
+              128
+            ]
+          ],
+          "retrieval": [
+            [
+              "pdf_ocr.py",
+              17,
+              30
+            ],
+            [
+              "pdf_ocr.py",
+              112,
+              128
+            ],
+            [
+              "tools/read_pdf.py",
+              404,
+              451
+            ],
+            [
+              "tools/read_pdf.py",
+              364,
+              411
+            ]
+          ],
+          "agent": [
+            [
+              "pdf_ocr.py",
+              17,
+              30
+            ],
+            [
+              "pdf_ocr.py",
+              112,
+              128
+            ],
+            [
+              "tools/read_pdf.py",
+              404,
+              451
+            ],
+            [
+              "tools/read_pdf.py",
+              364,
+              411
+            ]
+          ]
+        },
+        "edges": [
+          [
+            "pdf_ocr.py:118",
+            "pdf_ocr.py:17"
+          ],
+          [
+            "pdf_ocr.py:98",
+            "pdf_ocr.py:17"
+          ],
+          [
+            "pdf_reader.py:128",
+            "pdf_ocr.py:58"
+          ]
+        ]
+      }
+    },
+    "static_calls": {
+      "precision": {
+        "hits": 17,
+        "total": 17,
+        "rate": 1.0
+      },
+      "recall": {
+        "hits": 17,
+        "total": 20,
+        "rate": 0.85
+      },
+      "extra": [],
+      "missing": [
+        [
+          "daily-resume",
+          "api/redis_runs.py:709",
+          "api/redis_runs.py:711"
+        ],
+        [
+          "daily-resume",
+          "api/routes.py:199",
+          "api/routes.py:210"
+        ],
+        [
+          "page-ocr",
+          "pdf_reader.py:127",
+          "pdf_reader.py:234"
+        ]
+      ]
+    }
+  },
+  "request_cap": 48,
+  "turns": [
+    {
+      "id": "empty-tool-policy",
+      "mode": "direct",
+      "initial_sources": [
+        [
+          "graph_builder.py",
+          105,
+          140
+        ],
+        [
+          "graph_builder.py",
+          176,
+          215
+        ],
+        [
+          "tool_schemas.py",
+          1,
+          18
+        ]
+      ],
+      "requests": [
+        {
+          "usage": {
+            "prompt_tokens": 2171,
+            "completion_tokens": 49,
+            "total_tokens": 2220
+          },
+          "source_bytes": 3901,
+          "request_sha256": "bdd0bd0798753ea6c8ab1866a37d6db62bba7cb43c48f4c51800d96cdfa94485",
+          "seconds": 0.807,
+          "status": 200
+        }
+      ],
+      "tools": [],
+      "status": "failed",
+      "error": "invalid_chat_schema",
+      "answer": "",
+      "citations": []
+    },
+    {
+      "id": "empty-tool-policy",
+      "mode": "retrieval",
+      "initial_sources": [
+        [
+          "graph_builder.py",
+          202,
+          249
+        ],
+        [
+          "graph_builder.py",
+          105,
+          152
+        ],
+        [
+          "graph_builder.py",
+          447,
+          500
+        ],
+        [
+          "graph_builder.py",
+          790,
+          812
+        ]
+      ],
+      "requests": [
+        {
+          "usage": {
+            "prompt_tokens": 3161,
+            "completion_tokens": 102,
+            "total_tokens": 3263
+          },
+          "source_bytes": 7167,
+          "request_sha256": "d318abe7bf6a1cc598e3441a3aee9deb427c6fbee86e82a5c2f291b9870ba226",
+          "seconds": 0.924,
+          "status": 200
+        }
+      ],
+      "tools": [],
+      "status": "completed",
+      "error": null,
+      "answer": "graph_builder.py:build_graph.llm_node\n0 | no | absent | false",
+      "citations": [
+        [
+          "graph_builder.py",
+          105,
+          152
+        ],
+        [
+          "graph_builder.py",
+          202,
+          249
+        ],
+        [
+          "graph_builder.py",
+          790,
+          812
+        ]
+      ]
+    },
+    {
+      "id": "empty-tool-policy",
+      "mode": "agent",
+      "initial_sources": [
+        [
+          "graph_builder.py",
+          202,
+          249
+        ],
+        [
+          "graph_builder.py",
+          105,
+          152
+        ],
+        [
+          "graph_builder.py",
+          447,
+          500
+        ],
+        [
+          "graph_builder.py",
+          790,
+          812
+        ]
+      ],
+      "requests": [
+        {
+          "usage": {
+            "prompt_tokens": 3633,
+            "completion_tokens": 46,
+            "total_tokens": 3679
+          },
+          "source_bytes": 7167,
+          "request_sha256": "a36c8347d6332ff108f64a5429198220c8c1c3fbee80b54a91bdd4f8a763b02b",
+          "seconds": 0.694,
+          "status": 200
+        }
+      ],
+      "tools": [
+        {
+          "tool": "trace_calls",
+          "status": "completed",
+          "trigger": "task",
+          "sources": [],
+          "edges": [
+            [
+              "graph_builder.py:229",
+              "graph_builder.py:141"
+            ],
+            [
+              "graph_builder.py:240",
+              "graph_builder.py:141"
+            ],
+            [
+              "graph_builder.py:242",
+              "graph_builder.py:141"
+            ],
+            [
+              "graph_builder.py:178",
+              "graph_builder.py:50"
+            ],
+            [
+              "graph_builder.py:177",
+              "graph_builder.py:150"
+            ],
+            [
+              "graph_builder.py:317",
+              "graph_builder.py:156"
+            ]
+          ]
+        }
+      ],
+      "status": "completed",
+      "error": null,
+      "answer": "graph_builder.py:build_graph.llm_node\n0|yes|auto|false",
+      "citations": [
+        [
+          "graph_builder.py",
+          202,
+          249
+        ],
+        [
+          "graph_builder.py",
+          105,
+          152
+        ]
+      ]
+    },
+    {
+      "id": "daily-resume",
+      "mode": "retrieval",
+      "initial_sources": [
+        [
+          "api/routes.py",
+          210,
+          241
+        ],
+        [
+          "api/redis_runs.py",
+          691,
+          709
+        ],
+        [
+          "api/schemas.py",
+          53,
+          62
+        ],
+        [
+          "api/redis_runs.py",
+          761,
+          794
+        ]
+      ],
+      "requests": [
+        {
+          "usage": {
+            "prompt_tokens": 2694,
+            "completion_tokens": 122,
+            "total_tokens": 2816
+          },
+          "source_bytes": 5304,
+          "request_sha256": "fb387a14ec66bf35b222760cef40a7badb906a226641aeafed38e9b723650117",
+          "seconds": 1.169,
+          "status": 200
+        }
+      ],
+      "tools": [],
+      "status": "completed",
+      "error": null,
+      "answer": "api/redis_runs.py:RedisDailyRunManager.start api/routes.py:create_run\nno | ValueError | 0 | daily",
+      "citations": [
+        [
+          "api/redis_runs.py",
+          691,
+          709
+        ],
+        [
+          "api/schemas.py",
+          53,
+          62
+        ],
+        [
+          "api/routes.py",
+          210,
+          241
+        ]
+      ]
+    },
+    {
+      "id": "daily-resume",
+      "mode": "agent",
+      "initial_sources": [
+        [
+          "api/routes.py",
+          210,
+          241
+        ],
+        [
+          "api/redis_runs.py",
+          691,
+          709
+        ],
+        [
+          "api/schemas.py",
+          53,
+          62
+        ],
+        [
+          "api/redis_runs.py",
+          761,
+          794
+        ]
+      ],
+      "requests": [
+        {
+          "usage": {
+            "prompt_tokens": 3036,
+            "completion_tokens": 133,
+            "total_tokens": 3169
+          },
+          "source_bytes": 5304,
+          "request_sha256": "4d880205a92f8f9df27bf1bb8a1c506c43ffee2d52ce8726f1622e765d556c8b",
+          "seconds": 1.539,
+          "status": 200
+        }
+      ],
+      "tools": [
+        {
+          "tool": "trace_calls",
+          "status": "completed",
+          "trigger": "task",
+          "sources": [],
+          "edges": [
+            [
+              "api/routes.py:216",
+              "api/routes.py:93"
+            ]
+          ]
+        }
+      ],
+      "status": "completed",
+      "error": null,
+      "answer": "api/redis_runs.py:RedisDailyRunManager.start\nno | ValueError | 0 | daily",
+      "citations": [
+        [
+          "api/redis_runs.py",
+          691,
+          709
+        ],
+        [
+          "api/schemas.py",
+          53,
+          62
+        ],
+        [
+          "api/routes.py",
+          210,
+          241
+        ]
+      ]
+    },
+    {
+      "id": "daily-resume",
+      "mode": "direct",
+      "initial_sources": [
+        [
+          "api/routes.py",
+          210,
+          241
+        ],
+        [
+          "api/schemas.py",
+          53,
+          63
+        ],
+        [
+          "api/redis_runs.py",
+          684,
+          714
+        ]
+      ],
+      "requests": [
+        {
+          "usage": {
+            "prompt_tokens": 2207,
+            "completion_tokens": 51,
+            "total_tokens": 2258
+          },
+          "source_bytes": 3988,
+          "request_sha256": "61d81d81066b1f4b338931faaf267dbe3eef2b0c747dd92db03b423d053567eb",
+          "seconds": 0.632,
+          "status": 200
+        }
+      ],
+      "tools": [],
+      "status": "failed",
+      "error": "invalid_chat_schema",
+      "answer": "",
+      "citations": []
+    },
+    {
+      "id": "worker-round",
+      "mode": "agent",
+      "initial_sources": [
+        [
+          "graph_builder.py",
+          440,
+          448
+        ],
+        [
+          "graph_builder.py",
+          176,
+          223
+        ],
+        [
+          "graph_builder.py",
+          799,
+          817
+        ],
+        [
+          "graph_builder.py",
+          452,
+          505
+        ]
+      ],
+      "requests": [
+        {
+          "usage": {
+            "prompt_tokens": 3098,
+            "completion_tokens": 50,
+            "total_tokens": 3148
+          },
+          "source_bytes": 5663,
+          "request_sha256": "2d61458c169fea443880bf176047d37ff0c4f4b06cd25e6ca476370b2367b048",
+          "seconds": 0.739,
+          "status": 200
+        }
+      ],
+      "tools": [
+        {
+          "tool": "trace_calls",
+          "status": "completed",
+          "trigger": "task",
+          "sources": [],
+          "edges": [
+            [
+              "graph_builder.py:441",
+              "graph_builder.py:150"
+            ]
+          ]
+        }
+      ],
+      "status": "completed",
+      "error": null,
+      "answer": "graph_builder.py:build_graph\n工具|2|llm|END",
+      "citations": [
+        [
+          "graph_builder.py",
+          799,
+          817
+        ],
+        [
+          "graph_builder.py",
+          452,
+          505
+        ],
+        [
+          "graph_builder.py",
+          440,
+          448
+        ]
+      ]
+    },
+    {
+      "id": "worker-round",
+      "mode": "direct",
+      "initial_sources": [
+        [
+          "graph_builder.py",
+          105,
+          139
+        ],
+        [
+          "graph_builder.py",
+          440,
+          477
+        ],
+        [
+          "graph_builder.py",
+          486,
+          505
+        ],
+        [
+          "graph_builder.py",
+          795,
+          817
+        ]
+      ],
+      "requests": [
+        {
+          "usage": {
+            "prompt_tokens": 2480,
+            "completion_tokens": 75,
+            "total_tokens": 2555
+          },
+          "source_bytes": 4663,
+          "request_sha256": "b8cb5989484c577bcfd373c2e74fe6e535cd61ff69de4e4e4d9b1dbc92be902e",
+          "seconds": 0.567,
+          "status": 200
+        }
+      ],
+      "tools": [],
+      "status": "completed",
+      "error": null,
+      "answer": "graph_builder.py:build_graph.llm_node graph_builder.py:build_graph.router graph_builder.py:build_graph.tool_node\ntools | 2 | llm | END",
+      "citations": [
+        [
+          "graph_builder.py",
+          440,
+          477
+        ],
+        [
+          "graph_builder.py",
+          486,
+          505
+        ],
+        [
+          "graph_builder.py",
+          795,
+          817
+        ]
+      ]
+    },
+    {
+      "id": "worker-round",
+      "mode": "retrieval",
+      "initial_sources": [
+        [
+          "graph_builder.py",
+          440,
+          448
+        ],
+        [
+          "graph_builder.py",
+          176,
+          223
+        ],
+        [
+          "graph_builder.py",
+          799,
+          817
+        ],
+        [
+          "graph_builder.py",
+          452,
+          505
+        ]
+      ],
+      "requests": [
+        {
+          "usage": {
+            "prompt_tokens": 2756,
+            "completion_tokens": 57,
+            "total_tokens": 2813
+          },
+          "source_bytes": 5663,
+          "request_sha256": "525a153f24ed8e8c6334b9d65054e74e98353a34786556b133a678405180cb54",
+          "seconds": 0.828,
+          "status": 200
+        }
+      ],
+      "tools": [],
+      "status": "failed",
+      "error": "invalid_chat_schema",
+      "answer": "",
+      "citations": []
+    },
+    {
+      "id": "list-tokenizer",
+      "mode": "direct",
+      "initial_sources": [
+        [
+          "embeddings.py",
+          205,
+          231
+        ],
+        [
+          "embeddings.py",
+          283,
+          298
+        ],
+        [
+          "paper_store.py",
+          115,
+          154
+        ],
+        [
+          "paper_store.py",
+          529,
+          538
+        ]
+      ],
+      "requests": [
+        {
+          "usage": {
+            "prompt_tokens": 2210,
+            "completion_tokens": 120,
+            "total_tokens": 2330
+          },
+          "source_bytes": 3537,
+          "request_sha256": "97424af4d6d1d2791ed027e231e2079446d863dce7eeaa5e67741c3f6845e16d",
+          "seconds": 0.947,
+          "status": 200
+        }
+      ],
+      "tools": [],
+      "status": "completed",
+      "error": null,
+      "answer": "embeddings.py:Qwen3Embedder.tokenize\n[7, 8, 9] | no | 1 | 1",
+      "citations": [
+        [
+          "paper_store.py",
+          529,
+          538
+        ],
+        [
+          "paper_store.py",
+          115,
+          154
+        ],
+        [
+          "embeddings.py",
+          283,
+          298
+        ]
+      ]
+    },
+    {
+      "id": "list-tokenizer",
+      "mode": "retrieval",
+      "initial_sources": [
+        [
+          "paper_store.py",
+          529,
+          538
+        ],
+        [
+          "paper_store.py",
+          115,
+          163
+        ],
+        [
+          "embeddings.py",
+          293,
+          297
+        ],
+        [
+          "paper_store.py",
+          495,
+          512
+        ]
+      ],
+      "requests": [
+        {
+          "usage": {
+            "prompt_tokens": 2085,
+            "completion_tokens": 65,
+            "total_tokens": 2150
+          },
+          "source_bytes": 3002,
+          "request_sha256": "ac7f8c9594de9eb9d980680442a5d1e55e1077bed4ee079018b845109f2e2dee",
+          "seconds": 0.661,
+          "status": 200
+        }
+      ],
+      "tools": [],
+      "status": "failed",
+      "error": "invalid_chat_schema",
+      "answer": "",
+      "citations": []
+    },
+    {
+      "id": "list-tokenizer",
+      "mode": "agent",
+      "initial_sources": [
+        [
+          "paper_store.py",
+          529,
+          538
+        ],
+        [
+          "paper_store.py",
+          115,
+          163
+        ],
+        [
+          "embeddings.py",
+          293,
+          297
+        ],
+        [
+          "paper_store.py",
+          495,
+          512
+        ]
+      ],
+      "requests": [
+        {
+          "usage": {
+            "prompt_tokens": 2425,
+            "completion_tokens": 107,
+            "total_tokens": 2532
+          },
+          "source_bytes": 3002,
+          "request_sha256": "330430d6daef7f3e50269564b227ea75e5d3a6f37ee7a3f5161617034d0d2d2e",
+          "seconds": 1.277,
+          "status": 200
+        }
+      ],
+      "tools": [
+        {
+          "tool": "trace_calls",
+          "status": "completed",
+          "trigger": "task",
+          "sources": [],
+          "edges": [
+            [
+              "paper_store.py:538",
+              "paper_store.py:128"
+            ]
+          ]
+        }
+      ],
+      "status": "completed",
+      "error": null,
+      "answer": "embeddings.py:Qwen3Embedder.tokenize\n[7,8,9] | no | UNKNOWN | UNKNOWN",
+      "citations": [
+        [
+          "paper_store.py",
+          529,
+          538
+        ],
+        [
+          "paper_store.py",
+          115,
+          163
+        ],
+        [
+          "embeddings.py",
+          293,
+          297
+        ]
+      ]
+    },
+    {
+      "id": "lazy-store",
+      "mode": "retrieval",
+      "initial_sources": [
+        [
+          "mcp_server.py",
+          372,
+          394
+        ],
+        [
+          "mcp_server.py",
+          397,
+          415
+        ],
+        [
+          "mcp_server.py",
+          87,
+          117
+        ],
+        [
+          "mcp_server.py",
+          170,
+          233
+        ]
+      ],
+      "requests": [
+        {
+          "usage": {
+            "prompt_tokens": 2919,
+            "completion_tokens": 106,
+            "total_tokens": 3025
+          },
+          "source_bytes": 6345,
+          "request_sha256": "1fab6a25b9922aa80de22eed241a279a1da18874d5f94fb3932b228cbba5357b",
+          "seconds": 0.85,
+          "status": 200
+        }
+      ],
+      "tools": [],
+      "status": "completed",
+      "error": null,
+      "answer": "mcp_server.py:RetrievalService.paper_store\n0 | 2 | McpToolError | no",
+      "citations": [
+        [
+          "mcp_server.py",
+          397,
+          415
+        ],
+        [
+          "mcp_server.py",
+          87,
+          117
+        ],
+        [
+          "mcp_server.py",
+          170,
+          233
+        ]
+      ]
+    },
+    {
+      "id": "lazy-store",
+      "mode": "agent",
+      "initial_sources": [
+        [
+          "mcp_server.py",
+          372,
+          394
+        ],
+        [
+          "mcp_server.py",
+          397,
+          415
+        ],
+        [
+          "mcp_server.py",
+          87,
+          117
+        ],
+        [
+          "mcp_server.py",
+          170,
+          233
+        ]
+      ],
+      "requests": [
+        {
+          "usage": {
+            "prompt_tokens": 3256,
+            "completion_tokens": 129,
+            "total_tokens": 3385
+          },
+          "source_bytes": 6345,
+          "request_sha256": "91c22698b20f2c2850fce44b10906962b0075ccd7685aee3dd2e298562d3ff30",
+          "seconds": 1.147,
+          "status": 200
+        }
+      ],
+      "tools": [
+        {
+          "tool": "trace_calls",
+          "status": "completed",
+          "trigger": "task",
+          "sources": [],
+          "edges": [
+            [
+              "mcp_server.py:409",
+              "mcp_server.py:372"
+            ]
+          ]
+        }
+      ],
+      "status": "completed",
+      "error": null,
+      "answer": "mcp_server.py:RetrievalService.paper_store\n0 | 2 | McpToolError | no",
+      "citations": [
+        [
+          "mcp_server.py",
+          87,
+          117
+        ],
+        [
+          "mcp_server.py",
+          397,
+          415
+        ],
+        [
+          "mcp_server.py",
+          170,
+          233
+        ],
+        [
+          "mcp_server.py",
+          372,
+          394
+        ]
+      ]
+    },
+    {
+      "id": "lazy-store",
+      "mode": "direct",
+      "initial_sources": [
+        [
+          "mcp_server.py",
+          68,
+          117
+        ],
+        [
+          "mcp_server.py",
+          170,
+          188
+        ],
+        [
+          "mcp_server.py",
+          293,
+          342
+        ],
+        [
+          "mcp_server.py",
+          372,
+          415
+        ]
+      ],
+      "requests": [
+        {
+          "usage": {
+            "prompt_tokens": 3075,
+            "completion_tokens": 103,
+            "total_tokens": 3178
+          },
+          "source_bytes": 7050,
+          "request_sha256": "0f8e7385ca7779e9f9165c3430e35c32f20a3929553d9717262273fd7205006d",
+          "seconds": 1.024,
+          "status": 200
+        }
+      ],
+      "tools": [],
+      "status": "completed",
+      "error": null,
+      "answer": "mcp_server.py:RetrievalService.paper_store mcp_server.py:RetrievalService.query_papers mcp_server.py:build_server\n1 | 2 | McpToolError | no",
+      "citations": [
+        [
+          "mcp_server.py",
+          68,
+          117
+        ],
+        [
+          "mcp_server.py",
+          170,
+          188
+        ],
+        [
+          "mcp_server.py",
+          372,
+          415
+        ]
+      ]
+    },
+    {
+      "id": "page-ocr",
+      "mode": "agent",
+      "initial_sources": [
+        [
+          "pdf_ocr.py",
+          17,
+          30
+        ],
+        [
+          "pdf_ocr.py",
+          112,
+          128
+        ],
+        [
+          "tools/read_pdf.py",
+          404,
+          451
+        ],
+        [
+          "tools/read_pdf.py",
+          364,
+          411
+        ]
+      ],
+      "requests": [
+        {
+          "usage": {
+            "prompt_tokens": 3373,
+            "completion_tokens": 94,
+            "total_tokens": 3467
+          },
+          "source_bytes": 6420,
+          "request_sha256": "a4b6c60bdd0fa64d964e835fedcb7934f539187230f6e6c505e4a6ba04f3f83c",
+          "seconds": 1.419,
+          "status": 200
+        }
+      ],
+      "tools": [
+        {
+          "tool": "trace_calls",
+          "status": "completed",
+          "trigger": "task",
+          "sources": [],
+          "edges": [
+            [
+              "pdf_ocr.py:98",
+              "pdf_ocr.py:17"
+            ],
+            [
+              "pdf_ocr.py:118",
+              "pdf_ocr.py:17"
+            ]
+          ]
+        }
+      ],
+      "status": "completed",
+      "error": null,
+      "answer": "pdf_ocr.py:extract_visual_text\neng | ocr_failed | failed | RuntimeError",
+      "citations": [
+        [
+          "pdf_ocr.py",
+          112,
+          128
+        ],
+        [
+          "pdf_ocr.py",
+          17,
+          30
+        ]
+      ]
+    },
+    {
+      "id": "page-ocr",
+      "mode": "direct",
+      "initial_sources": [
+        [
+          "pdf_reader.py",
+          115,
+          135
+        ],
+        [
+          "pdf_ocr.py",
+          17,
+          31
+        ],
+        [
+          "pdf_ocr.py",
+          58,
+          68
+        ],
+        [
+          "pdf_ocr.py",
+          113,
+          128
+        ]
+      ],
+      "requests": [
+        {
+          "usage": {
+            "prompt_tokens": 2128,
+            "completion_tokens": 66,
+            "total_tokens": 2194
+          },
+          "source_bytes": 3451,
+          "request_sha256": "88e99b1354271440e0eeb9b0b51943993727394868849bc45f0d30b8cbb6dcee",
+          "seconds": 0.539,
+          "status": 200
+        }
+      ],
+      "tools": [],
+      "status": "completed",
+      "error": null,
+      "answer": "pdf_reader.py:extract_visual_text pdf_ocr.py:extract_visual_text\neng | ocr_failed | failed | RuntimeError",
+      "citations": [
+        [
+          "pdf_reader.py",
+          115,
+          135
+        ],
+        [
+          "pdf_ocr.py",
+          113,
+          128
+        ],
+        [
+          "pdf_ocr.py",
+          17,
+          31
+        ]
+      ]
+    },
+    {
+      "id": "page-ocr",
+      "mode": "retrieval",
+      "initial_sources": [
+        [
+          "pdf_ocr.py",
+          17,
+          30
+        ],
+        [
+          "pdf_ocr.py",
+          112,
+          128
+        ],
+        [
+          "tools/read_pdf.py",
+          404,
+          451
+        ],
+        [
+          "tools/read_pdf.py",
+          364,
+          411
+        ]
+      ],
+      "requests": [
+        {
+          "usage": {
+            "prompt_tokens": 3014,
+            "completion_tokens": 101,
+            "total_tokens": 3115
+          },
+          "source_bytes": 6420,
+          "request_sha256": "a85f367203f971772744ec45309ab73bff3570fa03cd8174e0b34f94c818dc9e",
+          "seconds": 1.02,
+          "status": 200
+        }
+      ],
+      "tools": [],
+      "status": "completed",
+      "error": null,
+      "answer": "pdf_ocr.py:extract_visual_text\neng | ocr_failed | failed | RuntimeError",
+      "citations": [
+        [
+          "pdf_ocr.py",
+          17,
+          30
+        ],
+        [
+          "pdf_ocr.py",
+          112,
+          128
+        ]
+      ]
+    }
+  ],
+  "stopped": null
+}

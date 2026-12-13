@@ -8,6 +8,7 @@ import tokenize
 from pathlib import PurePosixPath
 
 from codesentry.access import AccessDenied
+from codesentry.conversation.retrieval import best_passages, identifiers, passages
 from codesentry.workspaces.files import list_files
 
 
@@ -79,6 +80,7 @@ def terms(question):
                              ("入口", "main app routes index"), ("结构", "readme main app"),
                              ("任务", "task job queue"), ("保存", "save store repository"),
                              ("权限", "access policy auth"), ("模型", "semantic model chat"),
+                             ("节点", "node"), ("路由", "router route"),
                              ("测试", "test spec"), ("环境", "config package pyproject requirements")):
         if chinese in question:
             words.update(english.split())
@@ -86,13 +88,14 @@ def terms(question):
 
 
 def select_context(access, data_dir, question, *, selected_path=None, check_text, checkpoint=lambda: None,
-                   include_sources=True):
+                   include_sources=True, previous=(), attachment_only=False, focused_search=False):
     """Retrieve bounded, permission-checked source excerpts and report coverage."""
     listing = list_files(access.root, access=access, data_dir=data_dir)
     files = [item for item in listing["files"] if item["access_mode"] == "model_eligible"]
     if selected_path and selected_path not in {item["path"] for item in files}:
         raise AccessDenied("当前引用文件不在模型候选范围内，请先调整文件访问范围")
     tokens = terms(question)
+    query = identifiers(question)
 
     def priority(item):
         path = item["path"].lower()
@@ -103,8 +106,10 @@ def select_context(access, data_dir, question, *, selected_path=None, check_text
         return -score, len(path.split("/")), path
 
     ranked = sorted(files, key=priority)
-    candidates, scanned, skipped = [], 0, 0
+    candidates, scanned, skipped, scanned_files = [], 0, 0, 0
     for item in ranked[:64] if include_sources else ():
+        if attachment_only and item["path"] != selected_path:
+            continue
         checkpoint()
         if item["size"] > MAX_FILE_BYTES or scanned + item["size"] > MAX_SCAN_BYTES:
             skipped += 1
@@ -124,24 +129,32 @@ def select_context(access, data_dir, question, *, selected_path=None, check_text
         lines = source_lines(text)
         if not lines:
             continue
-        scores = [sum(1 for token in tokens if token in line.lower()) for line in lines]
-        anchor = max(range(len(lines)), key=lambda index: scores[index]) if tokens else 0
-        start = max(0, anchor - 12) if max(scores, default=0) else 0
-        excerpt, line_count, _size = bounded_excerpt(lines[start:start + MAX_EXCERPT_LINES])
-        if not excerpt.strip():
+        before = len(candidates)
+        path_bonus = min(5, sum(3 for word in query if word in path.lower()))
+        if not query:
+            path_bonus = -priority(item)[0]
+        candidates.extend(passages(path, lines, hashlib.sha256(raw).hexdigest(), query, tokens,
+                                   path_bonus, bound=bounded_excerpt))
+        if len(candidates) == before:
             skipped += 1
-            continue
-        score = -priority(item)[0] + sum(sorted(scores, reverse=True)[:5])
-        candidates.append((score, {"path": path, "start_line": start + 1, "end_line": start + line_count,
-                                   "source": excerpt, "sha256": hashlib.sha256(raw).hexdigest()}, len(lines)))
-    sources, used, partial_excerpt = [], 0, False
-    for _score, source, file_lines in sorted(candidates, key=lambda pair: (-pair[0], pair[1]["path"])):
-        size = len(source["source"].encode("utf-8"))
-        if len(sources) == MAX_SOURCES or used + size > MAX_SOURCE_BYTES:
-            break
+        else:
+            scanned_files += 1
+    if focused_search and query:
+        # A specific symbol search should not fill unused slots with unrelated file headers.
+        # Preserve overview and partial-name queries when there are no exact hits.
+        exact = [item for item in candidates if item.weights]
+        if exact:
+            candidates = exact
+        else:
+            candidates = [item for item in candidates
+                          if any(word in item.source["path"].lower() or word in item.source["source"].lower()
+                                 for word in query)]
+    best, used = best_passages(candidates, MAX_SOURCES, MAX_SOURCE_BYTES, selected_path, previous)
+    sources, partial_excerpt = [], False
+    for passage in best:
+        source = passage.source
         sources.append(source | {"source_id": f"S{len(sources) + 1}"})
-        used += size
-        partial_excerpt |= source["start_line"] != 1 or source["end_line"] != file_lines
+        partial_excerpt |= source["start_line"] != 1 or source["end_line"] != passage.line_count
     # Filenames are data too. Never include a locally restricted filename in
     # cloud context just to make the repository map look more complete.
     names, name_bytes = [], 0
@@ -154,10 +167,11 @@ def select_context(access, data_dir, question, *, selected_path=None, check_text
             name_bytes += len(item["path"].encode("utf-8"))
         except AccessDenied:
             skipped += 1
+    selected = len({s["path"] for s in sources})
     return {"files": names, "sources": sources,
-            "coverage": {"eligible_files": len(files), "scanned_files": len(candidates),
-                         "selected_files": len(sources), "source_bytes": used,
-                         "partial": bool(listing["truncated"] or skipped or len(files) > len(sources) or partial_excerpt)}}
+            "coverage": {"eligible_files": len(files), "scanned_files": scanned_files,
+                         "selected_files": selected, "source_bytes": used,
+                         "partial": bool(listing["truncated"] or skipped or len(files) > selected or partial_excerpt)}}
 
 
 def source_digest(access, path):

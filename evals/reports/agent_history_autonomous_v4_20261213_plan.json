@@ -1,0 +1,126 @@
+{
+  "dataset": "research-agent-history-dev-v1",
+  "model": "deepseek-flash",
+  "max_requests": 36,
+  "dataset_sha256": "ca9e48a1f20482a5ad8e186de20bd71c46db9ab26e5a533b4f09c3fc7ef8bf7e",
+  "gold_sha256": "fa4cf0f13b5bf0c20e55868f858f81b42eb0c7e0b189831cd02c7ffd3756e3d4",
+  "runner_sha256": "4a919d32984ca9f8c90b6ee7052a43b6d2e07de7865b8470623088800dbe938c",
+  "scoring_sha256": "f7c7e9e3713a926d2d23771a17160ed946af05dbd64e29fac7cfa04d28372660",
+  "implementation": "web-analysis-v1:d1ee383b27b20d78e7ff0c3140add9f1854d5afbde967ce8b5afa19185d73d4d",
+  "cases": {
+    "empty-tool-policy": {
+      "before": "1b41866d66134a2040f54114ab14987b91fe2591",
+      "after": "f2121456b9baf4aa29c890763a7a1d0ffc27047f",
+      "sha256": {
+        "cancellation.py": "e93661c2dbfa5b0a9c747c58f02309eb1fddd83564bef4464adc9ffe508fb82b",
+        "graph_builder.py": "8d10503ba138a83a591d2ccee57d310e3d551799e80b385ae65b04a8d185ea3c",
+        "llm_client.py": "8fe2c6d8ff4ff5793acc14d85e113733018c235c3383a638e425cd1164fbd3e1",
+        "runtime_paths.py": "dd34675afaee8a4f12965b96ff811b9492b4cb41618ef902f9d94ac0c33d3d7f",
+        "tool_schemas.py": "1aa6717a12790809a648cbb8746725f308de81a6412037ad4077ddf2bbf66ec0"
+      },
+      "order": [
+        "agent"
+      ],
+      "initial_sources": {
+        "agent": []
+      },
+      "edges": []
+    },
+    "daily-resume": {
+      "before": "89a4e60661dde20a833048fe7e42125273d920e7",
+      "after": "42cba6de6fd495e5548db2b1e9073f35fc8f6f9b",
+      "sha256": {
+        "api/redis_runs.py": "d935b668d0d8bdbbf51ef08d44be0b0b9e9d3df366a4bc67bd0454d2ddc72cc9",
+        "api/routes.py": "8e289d73ff49aa82858e0b362c117800c2bd5723738efc2cf9b32ee03b1c7f9b",
+        "api/run_manager.py": "4af5fb21c66e67dfa348dd2f517cd9fba077e23a10af6533118250f783eeca7b",
+        "api/schemas.py": "b8cd1fc3c6fa9638337506c361c1cbfb41982f7900f777401bc62efb70e53b2e",
+        "daily_orchestrator.py": "ccad31e0fa9c3e81a76af084c6cb08f40fc118f4025801ae378769ba9ae8cf40",
+        "scheduler.py": "089d5b8f53500c449bc302aba1c1a243df50e3691a5baa820a2cfe78b61cdcd4"
+      },
+      "order": [
+        "agent"
+      ],
+      "initial_sources": {
+        "agent": []
+      },
+      "edges": []
+    },
+    "worker-round": {
+      "before": "00d84129b6a6580a9dccebb8ccedf6323e2c76e7",
+      "after": "45481ff1f84b2a06acc5ee0ff769eb09921ad561",
+      "sha256": {
+        "cancellation.py": "e93661c2dbfa5b0a9c747c58f02309eb1fddd83564bef4464adc9ffe508fb82b",
+        "graph_builder.py": "7590919d3ea65dfd7e870d8f49de8e8423d977e380a683e0645d86987a2b4696",
+        "runtime_paths.py": "dd34675afaee8a4f12965b96ff811b9492b4cb41618ef902f9d94ac0c33d3d7f",
+        "tool_schemas.py": "1aa6717a12790809a648cbb8746725f308de81a6412037ad4077ddf2bbf66ec0",
+        "tools/__init__.py": "34ea9aae58a5ea5bda1b0618a5bdf8ae5cf4c1fc4fddbaa4a7259ecb68192bf6"
+      },
+      "order": [
+        "agent"
+      ],
+      "initial_sources": {
+        "agent": []
+      },
+      "edges": []
+    },
+    "list-tokenizer": {
+      "before": "a5b3c4b47027e8800ce7dfb04421820aa1d21bcb",
+      "after": "ad36172c57a93ee122700d945060ae7a37315aea",
+      "sha256": {
+        "embeddings.py": "f1990d328dbff2b8f1af4f34819ba4f8dd31c8417d313e4860f992b95440778e",
+        "paper_artifacts.py": "f2a3c72f88dfed0ddf9cb4044349ad82aa16bccaa6ce01cf6599b15800329603",
+        "paper_quality.py": "3aa8f9c202b8b1e1ce517ea419ce6605dc289b1fa82b1cfb2dc6c27a055aca9b",
+        "paper_relations.py": "a7b3c9801053c2a395f63344b0c0a6b87ee120bdcbd337d411ede810a6ff26a9",
+        "paper_store.py": "61eeef999a31d6a0a27d83ab62a45c85ff2dc8b3dc3c43dadefbad2b4e0eb2c1",
+        "pdf_reader.py": "2ec75355d046130a84bf2ad834d48c173dfcb7596473c3b18a4f821f0abb7cf8"
+      },
+      "order": [
+        "agent"
+      ],
+      "initial_sources": {
+        "agent": []
+      },
+      "edges": []
+    },
+    "lazy-store": {
+      "before": "a6dc4a12850d4186582ececfcc59c384c7a476f1",
+      "after": "301258d364dc0b75286865a99a1892482bff76d2",
+      "sha256": {
+        "embeddings.py": "976a304ec542ae42ad0035a9e1cc110c0b2ab9444c531a5ff55ec1c1569814bf",
+        "mcp_server.py": "0eee143ce31f65e5ea15d827647dcf6c569db1bbce7c8fbc9dcd6473f949cddb",
+        "paper_relations.py": "a7b3c9801053c2a395f63344b0c0a6b87ee120bdcbd337d411ede810a6ff26a9",
+        "paper_store.py": "520b1ddefc175128e117ecc3c3e84009fe341e970c9f4c6f6561bc6566f94878",
+        "papers/hybrid.py": "13183ce5ff9dc02bd0d4ee8d02405431895a6b865188ccd9ead45eef8c13f872",
+        "papers/lexical.py": "91aa01838c1e5f93577d383b5c108e60a02e45144e0e373015e693ae5e855e26",
+        "papers/rerank.py": "379b07e5f693c504a918fa68c5d7261a226cd1c2979b29efbd59ae3bc05ab822"
+      },
+      "order": [
+        "agent"
+      ],
+      "initial_sources": {
+        "agent": []
+      },
+      "edges": []
+    },
+    "page-ocr": {
+      "before": "905aa9f1b39095c3d85a1536088a328610babece",
+      "after": "33190b16ffe181c71bc6eff7930270e96acae481",
+      "sha256": {
+        "paper_artifacts.py": "788395a4453d68d996c56d983bc89a2e82bea0a9a009f222ca2450771f53e294",
+        "paper_quality.py": "d446709ff45f597af41684236cb8e25be449e4fb06c4c70e62f3bc9072b361ea",
+        "papers/chunking.py": "335cb7f0fc2df470a520ad366bfdded92daee26e4e09fbe7ad75d10bc5fbf554",
+        "pdf_ocr.py": "d9a0385b204b0a4e04ac0c7ae390f794265f015faa37e9a781312bb93100ab9a",
+        "pdf_reader.py": "06b423bb4f97672fb4b076e63f42f1e14b637b3efbbaf52767aaaf6a4c05eb06",
+        "tools/read_pdf.py": "135b15620191cdd18e0b48ab7888b631d40175fd5fd68a3830228f6944f0cebe"
+      },
+      "order": [
+        "agent"
+      ],
+      "initial_sources": {
+        "agent": []
+      },
+      "edges": []
+    }
+  },
+  "policy": "autonomous"
+}

@@ -94,11 +94,13 @@ def topic(client, base):
 
 def send(client, base, url, question="带我理解项目结构和启动方式", **kwargs):
     settings = client.get(base + "/chat-settings").json()
-    return client.post(url + "/messages", json={"question": question, "expected_settings_revision": settings["revision"], **kwargs})
+    # The existing history/consent fixtures rely on pre-retrieval in assisted mode.
+    return client.post(url + "/messages", json={"question": question, "mode": "assisted",
+                                               "expected_settings_revision": settings["revision"], **kwargs})
 
 
-def wait(client, url):
-    deadline = time.monotonic() + 8
+def wait(client, url, *, timeout=8):
+    deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         response = client.get(url)
         assert response.status_code == 200, response.text
@@ -547,6 +549,42 @@ def test_crap_tool_reports_local_evidence_without_adding_it_to_cloud_history(ben
     assert wait(client, url)["turns"][0]["tool"]["report"] == report
 
 
+def test_default_agent_has_no_seed_or_keyword_router_and_may_stop(bench):
+    client, _, base, _, transport, _ = bench
+    configure(client, base)
+    settings = authorize(client, base)
+    url = topic(client, base)
+    body = {"question": "检查复杂度，核对调用链与已有测试", "expected_settings_revision": settings["revision"]}
+    assert client.post(url + "/messages", json=body | {"mode": "other"}).status_code == 422
+    transport.answer = "还没有读取实现，无法确认。"
+    assert client.post(url + "/messages", json=body).status_code == 202
+    turn = wait(client, url)["turns"][-1]
+    assert turn["mode"] == "autonomous" and turn["status"] == "completed"
+    assert turn["run"] == {"initial_sources": 0, "requests": 1, "tokens": 130, "tools": []}
+    assert not turn.get("steps") and not turn["sources"]
+    call, = transport.calls
+    assert call["thinking"] == {"type": "disabled"}
+    assert "reasoning_effort" not in call and call["max_tokens"] == 2048
+    payload = json.loads(call["messages"][-1]["content"])
+    assert not payload["context"]["sources"] and "tool_results" not in payload
+    assert payload["context"]["coverage"]["scanned_files"] == 0
+    assert "main.py" in payload["context"]["files"]
+    assert not {"local.py", "private.py"}.intersection(payload["context"]["files"])
+    assert "hello" not in json.dumps(payload)
+
+
+def test_only_explicit_attachment_seeds_autonomous_turn(bench):
+    client, _, base, _, transport, _ = bench
+    configure(client, base)
+    authorize(client, base)
+    url = topic(client, base)
+    assert send(client, base, url, "main.py", mode="autonomous", selected_path="store.py").status_code == 202
+    turn = wait(client, url)["turns"][-1]
+    assert turn["run"]["initial_sources"] > 0
+    assert {s["path"] for s in turn["sources"]} == {"store.py"}
+    assert "hello" not in json.dumps(transport.calls)
+
+
 def test_agent_uses_tool_results_to_follow_a_call_and_cite_new_evidence(bench):
     client, _app, base, _root, transport, _data = bench
     configure(client, base); authorize(client, base)
@@ -573,10 +611,22 @@ def test_agent_uses_tool_results_to_follow_a_call_and_cite_new_evidence(bench):
         return response
 
     transport.transform = next_step
-    assert send(client, base, url, "run 最终返回什么？").status_code == 202
+    assert send(client, base, url, "核对调用链，run 最终返回什么？", mode="autonomous").status_code == 202
     turn = wait(client, url)["turns"][-1]
     assert turn["status"] == "completed", turn["error"]
     assert [item["tool"] for item in turn["steps"]] == ["search_code", "trace_calls", "read_source"]
+    assert all(s["trigger"] == "model" for s in turn["steps"])
+    assert turn["run"] == {"initial_sources": 0, "requests": 4, "tokens": 520,
+                           "tools": ["search_code", "trace_calls", "read_source"]}
+    assert turn["steps"][0]["arguments"]["query"] == "run main.py"
+    assert turn["steps"][2]["added_sources"] == 1 and turn["steps"][2]["added_bytes"] > 0
+    assert [json.loads(c["messages"][-1]["content"])["remaining_tool_calls"] for c in transport.calls] == [5, 4, 3, 2]
+    final = json.loads(transport.calls[-1]["messages"][-1]["content"])
+    assert transport.calls[0]["thinking"]["type"] == "disabled"
+    assert all(call["thinking"]["type"] == "enabled" and call["reasoning_effort"] == "high"
+               and call["max_tokens"] == 4096 for call in transport.calls[1:])
+    assert final["remaining_excerpts"] == 12 - len(turn["sources"])
+    assert final["remaining_source_bytes"] == 18 * 1024 - turn["coverage"]["source_bytes"]
     assert turn["citations"][0]["path"] == "store.py" and turn["citations"][0]["line"] == 2
     assert len(transport.calls) == 4
 
@@ -600,7 +650,8 @@ def test_agent_continues_when_refactor_answer_has_only_crap_candidate_locations(
 
     transport.transform = next_step
     assert send(client, base, url, "先检查复杂度、调用方和已有测试，再给出重构建议").status_code == 202
-    turn = wait(client, url)["turns"][-1]
+    # Four requests plus local scans can outlast the single-answer wait on a busy runner.
+    turn = wait(client, url, timeout=20)["turns"][-1]
     assert turn["status"] == "completed", turn["error"]
     assert [item["tool"] for item in turn["steps"]] == ["run_crap", "read_source", "trace_calls", "search_code"]
     assert [item["trigger"] for item in turn["steps"]] == ["task", "task", "model", "model"]
@@ -608,8 +659,9 @@ def test_agent_continues_when_refactor_answer_has_only_crap_candidate_locations(
     assert turn["coverage"]["scanned_files"] >= turn["coverage"]["selected_files"] >= 2
 
 
+@pytest.mark.parametrize("mode", ["autonomous", "assisted"])
 @pytest.mark.parametrize("path", ["local.py", "unsafe.py", "../main.py"])
-def test_agent_read_rejects_unavailable_sources_and_bounds_repeated_requests(bench, path):
+def test_agent_read_rejects_unavailable_sources_and_bounds_repeated_requests(bench, path, mode):
     from codesentry.conversation.tools import MAX_TOOL_STEPS
 
     client, _app, base, _root, transport, _data = bench
@@ -622,10 +674,13 @@ def test_agent_read_rejects_unavailable_sources_and_bounds_repeated_requests(ben
         return response
 
     transport.transform = repeat
-    assert send(client, base, url, "查看源码证据").status_code == 202
+    assert send(client, base, url, "查看源码证据", mode=mode).status_code == 202
     turn = wait(client, url)["turns"][-1]
     assert turn["status"] == "failed" and "工具步数上限" in turn["error"]
     assert len(transport.calls) == MAX_TOOL_STEPS + 1
+    if mode == "autonomous":
+        assert turn["run"]["requests"] == MAX_TOOL_STEPS + 1
+        assert "steps" not in turn and path not in json.dumps(turn)
     payload = json.loads(transport.calls[-1]["messages"][-1]["content"])
     assert payload["tool_results"][0] == {"tool": "read_source", "status": "unavailable", "matches": []}
     assert all(item["status"] == "already_called" for item in payload["tool_results"][1:])
@@ -830,3 +885,49 @@ def test_nullable_function_metadata_and_structured_history_do_not_break_json_cha
     previous = next(item for item in transport.calls[-1]["messages"] if item["role"] == "assistant")
     history = json.loads(previous["content"])
     assert history == {"answer": transport.answer, "citations": [], "followups": []}
+
+
+def test_cancelling_after_autonomous_tool_keeps_only_progress_until_final_validation(bench):
+    client, _, base, _, transport, _ = bench
+    configure(client, base)
+    authorize(client, base)
+    url = topic(client, base)
+    waiting = threading.Event()
+    release = threading.Event()
+
+    def block_second_response(response, context):
+        if not context["sources"]:
+            action = {"tool": "read_source", "arguments": {"path": "main.py", "start_line": 1, "end_line": 4}}
+            response["choices"][0]["message"]["content"] = json.dumps(action)
+        else:
+            waiting.set()
+            release.wait(10)
+        return response
+
+    transport.transform = block_second_response
+    try:
+        assert send(client, base, url, "run", mode="autonomous").status_code == 202
+        assert waiting.wait(10)
+        pending = client.get(url).json()["turns"][0]
+        assert pending["status"] == "running"
+        assert pending["run"] == {"initial_sources": 0, "requests": 1, "tokens": 130, "tools": ["read_source"]}
+        assert "main.py" not in json.dumps(pending)
+        assert client.post(url + "/cancel").status_code == 200
+    finally:
+        release.set()
+    turn = wait(client, url)["turns"][0]
+    assert turn["status"] == "cancelled"
+    assert not turn.get("steps") and not turn["answer"] and not turn["sources"]
+    assert not turn["citations"] and len(transport.calls) == 2
+
+
+def test_autonomous_agent_does_not_turn_a_plan_into_an_implicit_action(bench):
+    client, _, base, _, transport, _ = bench
+    configure(client, base)
+    authorize(client, base)
+    url = topic(client, base)
+    transport.answer = "我先读取对应的函数实现。"
+    assert send(client, base, url, "分析调用链", mode="autonomous").status_code == 202
+    turn = wait(client, url)["turns"][0]
+    assert turn["status"] == "failed" and not turn["answer"]
+    assert len(transport.calls) == 1 and not turn.get("steps")

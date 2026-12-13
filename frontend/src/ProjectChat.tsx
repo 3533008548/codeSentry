@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUp, BookOpen, ChevronRight, FileCode2, LoaderCircle, NotebookPen, Plus, Settings2, Square, Trash2, X } from "lucide-react";
-import type { ChatSourceLocation, SourceFile } from "./api";
+import type { AgentStep, ChatMode, ChatSourceLocation, ConversationTurn, SourceFile } from "./api";
 import type { ProjectChat } from "./useProjectChat";
 import { CrapReportView } from "./CrapReport";
 import { InsightDialog } from "./InsightDialog";
@@ -13,6 +13,50 @@ const starters = [
 const toolLabels = { search_code: "检索源码", read_source: "读取源码", trace_calls: "追踪调用", run_crap: "计算复杂度" };
 const toolStatuses = { completed: "已完成", unavailable: "暂无可用证据", already_called: "已使用同一结果" };
 
+function toolTarget({ arguments: args }: AgentStep) {
+  if (args?.use_question) return "按本轮完整问题检索";
+  if (args?.query) return args.path ? `${args.path} · ${args.query}` : args.query;
+  if (!args?.path) return null;
+  return `${args.path}:${args.line ?? `${args.start_line}–${args.end_line}`}`;
+}
+
+function AgentActivity({ turn, onOpen }: { turn: ConversationTurn; onOpen: (location: ChatSourceLocation) => void }) {
+  const { run, steps, mode } = turn;
+  const running = turn.status === "running";
+  return <>
+    {mode && <div className="agent-summary">
+      <strong>{mode === "autonomous" ? "自主 Agent" : "规则辅助"}</strong>
+      {run && <>
+        <span>起始 {run.initial_sources} 段源码</span>
+        <span>{run.requests} 次模型响应</span>
+        <span>{run.tokens === null ? "用量未返回" : `${run.tokens.toLocaleString()} Tokens`}</span>
+        {turn.status === "completed" && !steps?.length && <span>直接作答</span>}
+      </>}
+    </div>}
+    {running && <div className="chat-loading" role="status"><LoaderCircle size={17} className="spin" />
+      {run?.tools.length ? `${run.tools.map(tool => toolLabels[tool]).join(" → ")} · 等待下一步` : "正在查阅证据并组织回答。"}
+    </div>}
+    {!!steps?.length && <details className="chat-evidence agent-steps">
+      <summary>工具记录 · {steps.length} 步</summary>
+      <ol>{steps.map((step, index) => {
+        const target = toolTarget(step);
+        return <li key={index}>
+          <header>
+            <span>{toolLabels[step.tool]} · {toolStatuses[step.status]}</span>
+            {step.trigger && <small>{step.trigger === "model" ? "模型选择" : "规则触发"}</small>}
+          </header>
+          {target && <code>{target}</code>}
+          {step.added_sources !== undefined && <small>
+            命中 {step.locations.length} 处 · 新增 {step.added_sources} 段源码{step.added_bytes ? ` · ${step.added_bytes.toLocaleString()} B` : ""}
+          </small>}
+          {!!step.locations.length && <div className="chat-citations">{step.locations.map((location, position) =>
+            <button key={position} onClick={() => onOpen(location)}><FileCode2 size={12} />{location.path}:{location.line}</button>)}</div>}
+        </li>;
+      })}</ol>
+    </details>}
+  </>;
+}
+
 export function ProjectChatPane({ chat, files, selectedPath, draft, setDraft, onOpen, onModel, onAccess }: {
   chat: ProjectChat; files: SourceFile[]; selectedPath?: string | null;
   draft: string; setDraft: (value: string) => void; onOpen: (location: ChatSourceLocation) => void;
@@ -20,6 +64,7 @@ export function ProjectChatPane({ chat, files, selectedPath, draft, setDraft, on
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [attach, setAttach] = useState(false);
+  const [mode, setMode] = useState<ChatMode>("autonomous");
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [notes, setNotes] = useState<{ turnId?: string } | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -28,6 +73,7 @@ export function ProjectChatPane({ chat, files, selectedPath, draft, setDraft, on
   const eligible = files.filter(file => file.access_mode === "model_eligible");
   const attachable = !!selectedPath && eligible.some(file => file.path === selectedPath);
   useEffect(() => { setAttach(false); }, [selectedPath]);
+  useEffect(() => { setMode("autonomous"); }, [chat.key]);
   useEffect(() => { if (draft) input.current?.focus(); }, [draft]);
   useEffect(() => { if (nearBottom.current && scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight; }, [chat.current]);
   useEffect(() => { nearBottom.current = true; setNotes(null); }, [chat.current?.id]);
@@ -36,7 +82,7 @@ export function ProjectChatPane({ chat, files, selectedPath, draft, setDraft, on
     if (!question || chat.running || chat.working) return;
     if (chat.loading) return;
     if (!chat.settings?.consent) { setSettingsOpen(true); return; }
-    if (await chat.send(question, attach && attachable ? selectedPath! : undefined)) {
+    if (await chat.send(question, attach && attachable ? selectedPath! : undefined, mode)) {
       setDraft(""); setAttach(false); nearBottom.current = true;
     }
   }
@@ -69,15 +115,9 @@ export function ProjectChatPane({ chat, files, selectedPath, draft, setDraft, on
         {turns.map(turn => <section className="chat-turn" key={turn.id} data-testid="chat-turn">
           <div className="chat-user">{turn.question}</div>
           <div className="chat-speaker"><span className="chat-avatar">✧</span><strong>CodeSentry</strong><span>{turn.status === "running" ? "正在处理任务…" : turn.status === "completed" ? (turn.answer ? `参考 ${turn.sources.length} 个源码片段` : "本地 CRAP 报告") : "本轮未完成"}</span></div>
-          {turn.status === "running" && <div className="chat-loading" role="status"><LoaderCircle size={17} className="spin" />正在查阅证据并组织回答。</div>}
+          <AgentActivity turn={turn} onOpen={onOpen} />
           {turn.error && <div className="chat-failure" role="alert"><p>{turn.error}</p><button className="text-button" disabled={!!chat.working || chat.running}
             onClick={() => { setAttach(false); setDraft(turn.question); }}>重新提问</button></div>}
-          {!!turn.steps?.length && <details className="chat-evidence"><summary>工具记录 · {turn.steps.length} 步</summary>
-            <ol>{turn.steps.map((step, index) => <li key={index}>
-              <span>{toolLabels[step.tool]} · {toolStatuses[step.status]}{step.trigger === "task" ? " · 按任务要求" : ""}</span>
-              <div className="chat-citations">{step.locations.map((location, position) => <button key={position} onClick={() => onOpen(location)}><FileCode2 size={12} />{location.path}:{location.line}</button>)}</div>
-            </li>)}</ol>
-          </details>}
           {turn.tool?.report && <CrapReportView tool={turn.tool} onOpen={onOpen} />}
           {turn.answer && <><MarkdownText text={turn.answer} />
             {!!turn.citations.length && <div className="chat-citations">{turn.citations.map((citation, index) => <button key={index} onClick={() => onOpen(citation)} title={citation.quote}><FileCode2 size={12} />{citation.path}:{citation.line}{citation.end_line !== citation.line ? `–${citation.end_line}` : ""}<span>↗</span></button>)}</div>}
@@ -92,12 +132,20 @@ export function ProjectChatPane({ chat, files, selectedPath, draft, setDraft, on
     <div className="chat-compose-wrap"><form className="chat-composer" onSubmit={event => { event.preventDefault(); void send(); }}>
       <textarea ref={input} aria-label="向项目Agent提问" placeholder="直接问项目问题，或告诉我想从哪一步继续…" value={draft} maxLength={4000} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send(); } }} />
       {attach && attachable && <div className="chat-attachment"><FileCode2 size={12} />{selectedPath}<button type="button" aria-label="移除引用文件" onClick={() => setAttach(false)}><X size={12} /></button></div>}
-      <div className="chat-compose-actions"><button type="button" title={attachable ? `引用 ${selectedPath}` : "先在源码栏打开一个模型候选文件"} disabled={!attachable} onClick={() => setAttach(value => !value)}><Plus size={13} />引用当前文件</button><button type="button" className="chat-scope" onClick={onAccess}>范围：{eligible.length} 个模型候选文件</button>
+      <div className="chat-compose-actions">
+        <select className="chat-mode" aria-label="取材模式" value={mode} disabled={chat.running || !!chat.working}
+          onChange={event => setMode(event.target.value as ChatMode)}>
+          <option value="autonomous">自主 Agent</option><option value="assisted">规则辅助</option>
+        </select>
+        <button type="button" title={attachable ? `引用 ${selectedPath}` : "先在源码栏打开一个模型候选文件"} disabled={!attachable} onClick={() => setAttach(value => !value)}><Plus size={13} />引用当前文件</button><button type="button" className="chat-scope" onClick={onAccess}>范围：{eligible.length} 个模型候选文件</button>
         {chat.running ? <button type="button" className="chat-send" disabled={!!chat.working} onClick={() => void chat.cancel()}><Square size={12} />停止</button> : <button type="submit" className="chat-send" disabled={!draft.trim() || !!chat.working || chat.loading}>{chat.working === "send" ? <LoaderCircle size={14} className="spin" /> : <ArrowUp size={15} />}发送</button>}
-      </div></form><div className="chat-compose-note">{chat.settings?.consent ? "已允许本项目自动取材 · 只读讲解 · Shift + Enter 换行" : "首次发送前确认一次对话授权 · 只读讲解"}<button onClick={() => { void chat.refreshSettings(); setSettingsOpen(true); }}>授权与用量</button></div></div>
+      </div></form><div className="chat-compose-note">
+        {mode === "assisted" ? "工作台会预选源码，并按问题补查证据" : attach && attachable ? "先提供引用文件片段，后续由模型选择工具" : "从候选文件名开始，由模型选择工具和结束时机"}
+        <button onClick={() => { void chat.refreshSettings(); setSettingsOpen(true); }}>授权与用量</button></div></div>
     {settingsOpen && <div className="dialog-backdrop"><section className="dialog chat-settings-dialog" role="dialog" aria-modal="true" aria-label="项目对话设置"><div className="dialog-header"><h2>本项目的对话授权</h2><button className="icon-button" aria-label="关闭对话设置" onClick={() => setSettingsOpen(false)}><X size={18} /></button></div>
       <p>服务：DeepSeek · 模型：{chat.settings?.model || "读取中"}。仅使用当前项目，不调用其他项目的记忆。</p>
-      <p>开启后，Agent 可在本轮自行调用检索、源码读取、静态调用分析和 CRAP。每轮最多 5 次只读工具调用、12 个代码片段和 18 KiB 源码。模型可接收候选文件的必要证据及最多最近 3 轮有效对话的节选，CRAP 分数和覆盖率显示在本地报告里。</p>
+      <p>自主 Agent 从授权文件名和你主动引用的片段开始，自行选择检索、读取源码、追踪调用或计算复杂度。规则辅助模式还会按问题预选源码或补查证据。</p>
+      <p>每轮最多 6 次模型请求、5 次只读工具调用、12 个片段和 18 KiB 源码。自主模式取得源码后开启推理。空白或无效 JSON 最多触发一次重新决策，计入请求上限。模型也可接收最近 3 轮有效对话的节选。CRAP 分数和覆盖率显示在本地报告里。</p>
       <p>DeepSeek 可能缓存或保留请求。对话保存在本机；关闭授权后停止后续发送，不能撤回已交给服务商的内容。访问范围或模型设置变化后需要重新开启。</p>
       <div className="chat-settings-summary"><span>{eligible.length} 个模型候选文件</span><button className="text-button" onClick={() => { setSettingsOpen(false); onAccess(); }}>查看或调整范围</button><span>{chat.settings?.key_configured ? "密钥已配置" : "尚未配置密钥"} · {chat.settings?.profile_enabled ? "模型已启用" : "模型未启用"}</span><button className="text-button" onClick={() => { setSettingsOpen(false); onModel(); }}>打开模型设置</button></div>
       <p>本次服务剩余 {chat.settings?.budget.remaining_requests ?? "—"} / 60 次模型请求，Token 预算 {chat.settings?.budget.remaining_tokens.toLocaleString() ?? "—"}。一轮对话可能包含多次请求，失败也计入预留用量。重启服务后预算重新计数。</p>

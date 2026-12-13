@@ -10,6 +10,14 @@ class InvalidOutput(ValueError):
         super().__init__(code)
 
 
+class InvalidChatJSON(InvalidOutput):
+    """A complete provider response with no usable decision. Never retain the model text."""
+
+    def __init__(self, code, usage):
+        self.usage = usage
+        super().__init__(code)
+
+
 def _pairs(items):
     result = {}
     for key, value in items:

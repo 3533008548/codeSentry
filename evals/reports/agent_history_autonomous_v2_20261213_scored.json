@@ -1,0 +1,273 @@
+{
+  "dataset": "research-agent-history-dev-v1",
+  "model": "deepseek-flash",
+  "policy": "autonomous",
+  "formal_acceptance": false,
+  "summary": {
+    "published": {
+      "hits": 1,
+      "total": 6,
+      "rate": 0.16666666666666666
+    },
+    "recall_at_1": {
+      "hits": 1,
+      "total": 6,
+      "rate": 0.16666666666666666
+    },
+    "recall_at_3": {
+      "hits": 1,
+      "total": 6,
+      "rate": 0.16666666666666666
+    },
+    "values_correct": {
+      "hits": 1,
+      "total": 6,
+      "rate": 0.16666666666666666
+    },
+    "task_completion": {
+      "hits": 1,
+      "total": 6,
+      "rate": 0.16666666666666666
+    },
+    "initial_coverage": {
+      "hits": 0,
+      "total": 46,
+      "rate": 0.0
+    },
+    "final_coverage": {
+      "hits": 8,
+      "total": 46,
+      "rate": 0.17391304347826086
+    },
+    "citation_precision": {
+      "hits": 3,
+      "total": 3,
+      "rate": 1.0
+    },
+    "anchor_coverage": {
+      "hits": 8,
+      "total": 46,
+      "rate": 0.17391304347826086
+    },
+    "tasks_with_citations": 1,
+    "effective_tools": {
+      "hits": 2,
+      "total": 2,
+      "rate": 1.0
+    },
+    "requests": 8,
+    "metered_requests": 8,
+    "tokens": {
+      "prompt_tokens": 16269,
+      "completion_tokens": 2246,
+      "total_tokens": 18515
+    },
+    "tasks_using_tools": 1,
+    "multi_step_tasks": 1,
+    "tool_counts": {
+      "search_code": 2
+    }
+  },
+  "turns": [
+    {
+      "id": "empty-tool-policy",
+      "mode": "agent",
+      "published": false,
+      "rank": null,
+      "values_correct": false,
+      "completed": false,
+      "initial_coverage": {
+        "hits": 0,
+        "total": 6,
+        "rate": 0.0
+      },
+      "final_coverage": {
+        "hits": 0,
+        "total": 6,
+        "rate": 0.0
+      },
+      "citation_precision": {
+        "hits": 0,
+        "total": 0,
+        "rate": null
+      },
+      "anchor_coverage": {
+        "hits": 0,
+        "total": 6,
+        "rate": 0.0
+      },
+      "tools": []
+    },
+    {
+      "id": "daily-resume",
+      "mode": "agent",
+      "published": false,
+      "rank": null,
+      "values_correct": false,
+      "completed": false,
+      "initial_coverage": {
+        "hits": 0,
+        "total": 5,
+        "rate": 0.0
+      },
+      "final_coverage": {
+        "hits": 0,
+        "total": 5,
+        "rate": 0.0
+      },
+      "citation_precision": {
+        "hits": 0,
+        "total": 0,
+        "rate": null
+      },
+      "anchor_coverage": {
+        "hits": 0,
+        "total": 5,
+        "rate": 0.0
+      },
+      "tools": []
+    },
+    {
+      "id": "worker-round",
+      "mode": "agent",
+      "published": true,
+      "rank": 1,
+      "values_correct": true,
+      "completed": true,
+      "initial_coverage": {
+        "hits": 0,
+        "total": 8,
+        "rate": 0.0
+      },
+      "final_coverage": {
+        "hits": 8,
+        "total": 8,
+        "rate": 1.0
+      },
+      "citation_precision": {
+        "hits": 3,
+        "total": 3,
+        "rate": 1.0
+      },
+      "anchor_coverage": {
+        "hits": 8,
+        "total": 8,
+        "rate": 1.0
+      },
+      "tools": [
+        {
+          "tool": "search_code",
+          "status": "completed",
+          "new_anchors": [
+            "graph_builder.py:446",
+            "graph_builder.py:448",
+            "graph_builder.py:811",
+            "graph_builder.py:813"
+          ],
+          "new_call_sites": [],
+          "effective": true
+        },
+        {
+          "tool": "search_code",
+          "status": "completed",
+          "new_anchors": [
+            "graph_builder.py:457",
+            "graph_builder.py:474",
+            "graph_builder.py:504",
+            "graph_builder.py:505"
+          ],
+          "new_call_sites": [],
+          "effective": true
+        }
+      ]
+    },
+    {
+      "id": "list-tokenizer",
+      "mode": "agent",
+      "published": false,
+      "rank": null,
+      "values_correct": false,
+      "completed": false,
+      "initial_coverage": {
+        "hits": 0,
+        "total": 9,
+        "rate": 0.0
+      },
+      "final_coverage": {
+        "hits": 0,
+        "total": 9,
+        "rate": 0.0
+      },
+      "citation_precision": {
+        "hits": 0,
+        "total": 0,
+        "rate": null
+      },
+      "anchor_coverage": {
+        "hits": 0,
+        "total": 9,
+        "rate": 0.0
+      },
+      "tools": []
+    },
+    {
+      "id": "lazy-store",
+      "mode": "agent",
+      "published": false,
+      "rank": null,
+      "values_correct": false,
+      "completed": false,
+      "initial_coverage": {
+        "hits": 0,
+        "total": 11,
+        "rate": 0.0
+      },
+      "final_coverage": {
+        "hits": 0,
+        "total": 11,
+        "rate": 0.0
+      },
+      "citation_precision": {
+        "hits": 0,
+        "total": 0,
+        "rate": null
+      },
+      "anchor_coverage": {
+        "hits": 0,
+        "total": 11,
+        "rate": 0.0
+      },
+      "tools": []
+    },
+    {
+      "id": "page-ocr",
+      "mode": "agent",
+      "published": false,
+      "rank": null,
+      "values_correct": false,
+      "completed": false,
+      "initial_coverage": {
+        "hits": 0,
+        "total": 7,
+        "rate": 0.0
+      },
+      "final_coverage": {
+        "hits": 0,
+        "total": 7,
+        "rate": 0.0
+      },
+      "citation_precision": {
+        "hits": 0,
+        "total": 0,
+        "rate": null
+      },
+      "anchor_coverage": {
+        "hits": 0,
+        "total": 7,
+        "rate": 0.0
+      },
+      "tools": []
+    }
+  ],
+  "live_sha256": "3282234aeea52d4a68602c27d8a4b2eb6a9c242be4d0a02a2657d00d6039a230"
+}

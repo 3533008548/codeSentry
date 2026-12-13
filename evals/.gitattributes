@@ -1,0 +1,4 @@
+# These files are hashed as bytes in the Git history pilot and its offline replay.
+agent_*.py text eol=lf
+datasets/agent_history*.json text eol=lf
+reports/agent_history*.json text eol=lf

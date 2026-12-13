@@ -1,0 +1,73 @@
+{
+  "id": "research-agent-history-dev-v1",
+  "cases": {
+    "empty-tool-policy": {
+      "target": "graph_builder.py:build_graph.llm_node",
+      "values": ["0", "yes", "auto", "false"],
+      "anchors": ["graph_builder.py:113", "graph_builder.py:135", "graph_builder.py:138", "graph_builder.py:212", "graph_builder.py:213", "graph_builder.py:214"],
+      "sites": {
+        "graph_builder.py:133": "runtime_paths.py:166",
+        "graph_builder.py:134": "tool_schemas.py:6",
+        "graph_builder.py:138": null,
+        "graph_builder.py:177": "graph_builder.py:150",
+        "graph_builder.py:178": "graph_builder.py:50"
+      }
+    },
+    "daily-resume": {
+      "target": "api/redis_runs.py:RedisDailyRunManager.start",
+      "values": ["no", "ValueError", "0", "daily"],
+      "anchors": ["api/schemas.py:61", "api/routes.py:230", "api/redis_runs.py:692", "api/redis_runs.py:693", "api/redis_runs.py:704"],
+      "sites": {
+        "api/routes.py:199": "api/routes.py:210",
+        "api/routes.py:216": "api/routes.py:93",
+        "api/redis_runs.py:693": null,
+        "api/redis_runs.py:709": "api/redis_runs.py:711"
+      }
+    },
+    "worker-round": {
+      "target": "graph_builder.py:build_graph",
+      "values": ["tools", "2", "llm", "END"],
+      "anchors": ["graph_builder.py:446", "graph_builder.py:448", "graph_builder.py:457", "graph_builder.py:474", "graph_builder.py:504", "graph_builder.py:505", "graph_builder.py:811", "graph_builder.py:813"],
+      "sites": {
+        "graph_builder.py:441": "graph_builder.py:150",
+        "graph_builder.py:453": "graph_builder.py:150",
+        "graph_builder.py:474": "tools/__init__.py:12",
+        "graph_builder.py:813": null
+      }
+    },
+    "list-tokenizer": {
+      "target": "embeddings.py:Qwen3Embedder.tokenize",
+      "values": ["None", "yes", "0", "1"],
+      "anchors": ["embeddings.py:295", "embeddings.py:296", "embeddings.py:297", "paper_store.py:123", "paper_store.py:142", "paper_store.py:143", "paper_store.py:149", "paper_store.py:535", "paper_store.py:538"],
+      "sites": {
+        "paper_store.py:142": "paper_store.py:115",
+        "paper_store.py:143": null,
+        "paper_store.py:149": "paper_store.py:89",
+        "paper_store.py:538": "paper_store.py:128"
+      }
+    },
+    "lazy-store": {
+      "target": "mcp_server.py:RetrievalService.paper_store",
+      "values": ["0", "1", "McpToolError", "no"],
+      "anchors": ["mcp_server.py:81", "mcp_server.py:89", "mcp_server.py:98", "mcp_server.py:115", "mcp_server.py:183", "mcp_server.py:185", "mcp_server.py:297", "mcp_server.py:322", "mcp_server.py:394", "mcp_server.py:402", "mcp_server.py:409"],
+      "sites": {
+        "mcp_server.py:394": null,
+        "mcp_server.py:399": "mcp_server.py:344",
+        "mcp_server.py:402": "mcp_server.py:293",
+        "mcp_server.py:409": "mcp_server.py:372"
+      }
+    },
+    "page-ocr": {
+      "target": "pdf_ocr.py:extract_visual_text",
+      "values": ["eng", "ocr_failed", "failed", "RuntimeError"],
+      "anchors": ["pdf_reader.py:128", "pdf_ocr.py:24", "pdf_ocr.py:114", "pdf_ocr.py:115", "pdf_ocr.py:118", "pdf_ocr.py:126", "pdf_ocr.py:127"],
+      "sites": {
+        "pdf_reader.py:127": "pdf_reader.py:234",
+        "pdf_reader.py:128": "pdf_ocr.py:58",
+        "pdf_ocr.py:98": "pdf_ocr.py:17",
+        "pdf_ocr.py:115": null,
+        "pdf_ocr.py:118": "pdf_ocr.py:17"
+      }
+    }
+  }
+}

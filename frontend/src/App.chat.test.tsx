@@ -46,7 +46,19 @@ it("sends a complexity request through conversation after chat restoration", asy
   await act(async () => { finish(settings("a")); await pending; });
   expect(screen.queryByRole("button", { name: "CRAP 报告" })).toBeNull();
   fireEvent.keyDown(input, { key: "Enter" });
-  await waitFor(() => expect(api.sendQuestion).toHaveBeenCalledWith("a", "topic-a", "帮我检查项目复杂度", 1, undefined));
+  await waitFor(() => expect(api.sendQuestion).toHaveBeenCalledWith("a", "topic-a", "帮我检查项目复杂度", 1, undefined, "autonomous"));
+});
+
+it("only runs assisted retrieval on explicit selection", async () => {
+  const api = client(); render(<App client={api} />);
+  await screen.findByText("当前有 1 个模型候选文件。", { exact: false });
+  const mode = screen.getByRole("combobox", { name: "取材模式" }) as HTMLSelectElement;
+  expect(mode.value).toBe("autonomous");
+  fireEvent.change(mode, { target: { value: "assisted" } });
+  const input = screen.getByRole("textbox", { name: "向项目Agent提问" });
+  fireEvent.change(input, { target: { value: "核对调用链" } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  await waitFor(() => expect(api.sendQuestion).toHaveBeenCalledWith("a", "topic-a", "核对调用链", 1, undefined, "assisted"));
 });
 
 it("asks once for project consent, then sends the user's question directly", async () => {
@@ -60,7 +72,7 @@ it("asks once for project consent, then sends the user's question directly", asy
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   fireEvent.click(screen.getByRole("button", { name: "发送" }));
   await screen.findByText("这是一个待核对的说明。");
-  expect(api.sendQuestion).toHaveBeenCalledWith("a", "topic-a", "先带我看入口", 2, undefined);
+  expect(api.sendQuestion).toHaveBeenCalledWith("a", "topic-a", "先带我看入口", 2, undefined, "autonomous");
   expect(api.previewSemantic).toBeUndefined();
 });
 
@@ -122,5 +134,5 @@ it("does not let an older settings response overwrite a newly confirmed grant", 
   await act(async () => { resolve({ ...settings("a"), consent: false }); await older; });
   fireEvent.change(input, { target: { value: "继续学习" } });
   fireEvent.click(screen.getByRole("button", { name: "发送" }));
-  await waitFor(() => expect(api.sendQuestion).toHaveBeenCalledWith("a", "topic-a", "继续学习", 2, undefined));
+  await waitFor(() => expect(api.sendQuestion).toHaveBeenCalledWith("a", "topic-a", "继续学习", 2, undefined, "autonomous"));
 });
